@@ -1,0 +1,31 @@
+# =============================================================================
+# Contexte de build — backend/ (voir deploy/docker-compose.yml : context: ../backend)
+# =============================================================================
+# Ce fichier est volontairement à la racine du contexte : Docker ne lit un
+# .dockerignore qu'à la racine du contexte de build.
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.venv/
+venv/
+
+# Tests et outillage (non nécessaires à l'exécution)
+tests/
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+.mypy_cache/
+
+# Artefacts locaux
+data/
+*.log
+.env
+.env.*
+!.env.example
+
+# Documentation
+*.md
+docs/

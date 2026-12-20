@@ -1,0 +1,65 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv/
+pip-wheel-metadata/
+
+# Node
+node_modules/
+dist/
+build/
+*.local
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log
+logs/
+
+# Data
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Models
+models/
+*.gguf
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test coverage
+.coverage
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Docker
+.docker/
+
+# Local dev
+*.local.yml
+docker-compose.override.yml
+# OKF v0.2 — les sources brutes ne sont jamais versionnées (knowledge/AGENTS.md)
+knowledge/raw/
+
+# OKF v0.2 — le contenu des sources vit HORS du dépôt (l'utilisateur apporte ses documents)
+knowledge/sources/graphrag/

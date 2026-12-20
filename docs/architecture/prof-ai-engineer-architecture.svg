@@ -1,0 +1,492 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="3260" viewBox="0 0 2200 3260" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="2200" height="3260" fill="#ffffff"/>
+
+  <!-- ============================== EN-TETE ============================== -->
+  <rect x="0" y="0" width="2200" height="88" fill="#1f2933"/>
+  <text x="70" y="42" font-size="27" font-weight="700" fill="#ffffff">Prof IA Engineer — architecture complète (v1.5)</text>
+  <text x="70" y="70" font-size="13" fill="#a8b6c4">Arbitrages A1–A6 du 2026-12-20 · client Odysseus via MCP · réseau privé · base neuve · aucun ingress public · Vulkan/RADV uniquement</text>
+  <text x="2130" y="38" font-size="12" fill="#7f8f9e" text-anchor="end">schéma mesuré sur le dépôt · état pré-déploiement</text>
+  <text x="2130" y="58" font-size="11.5" fill="#9aa9b8" text-anchor="end">stack Docker + purge axe métier + garde-fous + durcissement HTTP appliqués</text>
+  <text x="2130" y="78" font-size="11.5" fill="#c9a227" text-anchor="end">551 tests · collecte 564 · ruff 0 erreur</text>
+
+  <!-- ==================== PARCOURS D'UNE QUESTION ==================== -->
+  <text x="70" y="120" font-size="13" font-weight="700" fill="#4a5f77">PARCOURS D'UNE QUESTION — de l'étudiant à la réponse vérifiée</text>
+
+  <g font-size="10.5" fill="#ffffff" text-anchor="middle">
+    <polygon points="70,134 262,134 278,178 262,222 70,222 86,178" fill="#2c4a72"/>
+    <text x="174" y="170" font-size="11.5" font-weight="700">1 · Question</text>
+    <text x="174" y="190">étudiant dans Odysseus</text>
+
+    <polygon points="278,134 470,134 486,178 470,222 278,222 294,178" fill="#2c4a72"/>
+    <text x="382" y="170" font-size="11.5" font-weight="700">2 · Outil MCP</text>
+    <text x="382" y="190">mcp__prof_ai_engineer__demander_prof</text>
+
+    <polygon points="486,134 678,134 694,178 678,222 486,222 502,178" fill="#3d5a80"/>
+    <text x="590" y="170" font-size="11.5" font-weight="700">3 · POST /chat</text>
+    <text x="590" y="190">Bearer API_TOKEN</text>
+
+    <polygon points="694,134 886,134 902,178 886,222 694,222 710,178" fill="#3d5a80"/>
+    <text x="798" y="170" font-size="11.5" font-weight="700">4 · Embedding</text>
+    <text x="798" y="190">:8082 · 1024-d</text>
+
+    <polygon points="902,134 1094,134 1110,178 1094,222 902,222 918,178" fill="#4c9a68"/>
+    <text x="1006" y="170" font-size="11.5" font-weight="700">5 · Retrieval</text>
+    <text x="1006" y="190">HNSW + FTS + RRF</text>
+
+    <polygon points="1110,134 1302,134 1318,178 1302,222 1110,222 1126,178" fill="#4c9a68"/>
+    <text x="1214" y="170" font-size="11.5" font-weight="700">6 · Rerank</text>
+    <text x="1214" y="190">:8083 · top_k</text>
+
+    <polygon points="1318,134 1510,134 1526,178 1510,222 1318,222 1334,178" fill="#7a5bb5"/>
+    <text x="1422" y="170" font-size="11.5" font-weight="700">7 · Génération</text>
+    <text x="1422" y="190">:8081 · JSON structuré</text>
+
+    <polygon points="1526,134 1718,134 1734,178 1718,222 1526,222 1542,178" fill="#c56a6a"/>
+    <text x="1630" y="170" font-size="11.5" font-weight="700">8 · Laya Gate</text>
+    <text x="1630" y="190">C1…C6 · fail-closed</text>
+
+    <polygon points="1734,134 1926,134 1942,178 1926,222 1734,222 1750,178" fill="#c56a6a"/>
+    <text x="1838" y="170" font-size="11.5" font-weight="700">9 · Verdict</text>
+    <text x="1838" y="190">answer / refuse</text>
+
+    <polygon points="1942,134 2130,134 2130,222 1942,222 1958,178" fill="#2f6b48"/>
+    <text x="2040" y="170" font-size="11.5" font-weight="700">10 · Persistance</text>
+    <text x="2040" y="190">conversations + eval</text>
+  </g>
+
+  <!-- ============================== BANDE 1 : CLIENTS ============================== -->
+  <rect x="40" y="240" width="2120" height="330" rx="14" fill="#eef3fb" stroke="#7d9cc4" stroke-width="1.6"/>
+  <text x="70" y="272" font-size="16" font-weight="700" fill="#2c4a72">1 · UTILISATEURS ET CLIENTS</text>
+  <text x="70" y="294" font-size="12" fill="#4a5f77">A1 — Prof IA Engineer ne fournit plus d'interface : Odysseus est le client, le serveur MCP est l'entrée.</text>
+
+  <rect x="70" y="308" width="560" height="240" rx="10" fill="#ffffff" stroke="#4a7ec9" stroke-width="1.6"/>
+  <text x="86" y="332" font-size="13.5" font-weight="700" fill="#1f3f6b">Odysseus — poste étudiant (× N)</text>
+  <g font-size="11" fill="#2b4a70">
+    <text x="86" y="358">image ghcr.io/odysseus-dev/odysseus épinglée par digest</text>
+    <text x="86" y="380">HARNESS_VERSION 0.20.19 · AGPL-3.0-or-later</text>
+    <text x="86" y="402">mono-utilisateur : propriétaire = admin (A6)</text>
+    <text x="86" y="424">→ outils mcp__* autorisés (bloqués sinon)</text>
+    <text x="86" y="446">processus distinct, hors dépôt Prof IA Engineer</text>
+    <text x="86" y="468">UI : chat, agents, documents, notes, calendrier</text>
+    <text x="86" y="490">RAG ChromaDB interne neutralisé</text>
+    <text x="86" y="512">Laya Gate seule souveraine (ADR-007 §3)</text>
+    <text x="86" y="534">transports : stdio · SSE · Streamable HTTP</text>
+  </g>
+
+  <rect x="660" y="308" width="560" height="240" rx="10" fill="#ffffff" stroke="#7d9cc4"/>
+  <text x="676" y="332" font-size="13.5" font-weight="700" fill="#1f2933">Odysseus — instance LAN (option)</text>
+  <g font-size="11" fill="#3d4d5c">
+    <text x="676" y="358">même image, même déclaration MCP</text>
+    <text x="676" y="380">comptes admin assumés pour chaque étudiant</text>
+    <text x="676" y="402">utile pour les postes trop faibles</text>
+    <text x="676" y="424">ports : 7011→7000 app · 8080 SearXNG</text>
+    <text x="676" y="446">8091 ntfy · 8100 ChromaDB 1.5.9</text>
+    <text x="676" y="468">tous liés à 127.0.0.1 de son propre hôte</text>
+    <text x="676" y="490">AUTH_ENABLED=true · LOCALHOST_BYPASS=false</text>
+    <text x="676" y="512">2FA disponible · approbation des outils</text>
+    <text x="676" y="534">ne tourne jamais sur la BC-250</text>
+  </g>
+
+  <rect x="1250" y="308" width="420" height="240" rx="10" fill="#ffffff" stroke="#7d9cc4"/>
+  <text x="1266" y="332" font-size="13.5" font-weight="700" fill="#1f2933">Client MCP brut</text>
+  <g font-size="11" fill="#3d4d5c">
+    <text x="1266" y="358">curl · Postman · script Python</text>
+    <text x="1266" y="380">POST /chat + Authorization: Bearer</text>
+    <text x="1266" y="402">réponse JSON : verdict, confidence_level,</text>
+    <text x="1266" y="424">sources, claims, conversation_id</text>
+    <text x="1266" y="452">Garantit l'absence de captivité :</text>
+    <text x="1266" y="474">le backend reste joignable sans UI.</text>
+    <text x="1266" y="502">C'est ce client qui sert aux tests</text>
+    <text x="1266" y="524">d'intégration et au débogage.</text>
+  </g>
+
+  <rect x="1700" y="308" width="430" height="240" rx="10" fill="#f4f4f4" stroke="#b0b0b0" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <text x="1716" y="332" font-size="13.5" font-weight="700" fill="#5c5c5c">Aucune interface dans ce dépôt (A1)</text>
+  <g font-size="11" fill="#6b6b6b">
+    <text x="1716" y="358">Le client est Odysseus, hors dépôt</text>
+    <text x="1716" y="380">Lien : serveur MCP (à construire)</text>
+    <text x="1716" y="402">Aucun HTML, aucun port publié</text>
+    <text x="1716" y="424">Aucun TLS dans le compose</text>
+    <text x="1716" y="446">L'API n'est joignable que par le MCP</text>
+    <text x="1716" y="474" font-weight="700">ADR-007</text>
+    <text x="1716" y="496">Le client n'impose aucun format</text>
+    <text x="1716" y="518">Le verdict du Gate est rendu tel quel</text>
+  </g>
+
+  <!-- ============================== BANDE 2 : RESEAU ============================== -->
+  <rect x="40" y="590" width="2120" height="110" rx="14" fill="#eaf6ee" stroke="#6fb98a" stroke-width="1.8"/>
+  <text x="70" y="620" font-size="16" font-weight="700" fill="#2f6b48">2 · RÉSEAU — PRIVÉ UNIQUEMENT (A4)</text>
+  <text x="70" y="646" font-size="12.5" fill="#2f6b48">LAN 10.x ou VPN chiffré · aucun ingress public · aucun port publié sur Internet · aucun TLS dans le compose</text>
+  <text x="70" y="670" font-size="12.5" fill="#2f6b48">API_TOKEN Bearer exigé sur 9 routes sur 10 — /health reste public (PUBLIC_PATHS) · CORS piloté par .env · PostgreSQL non publié · llama-server jamais exposé</text>
+
+  <!-- ============================== BANDE 3 : MATERIEL + OS ============================== -->
+  <rect x="40" y="720" width="2120" height="330" rx="14" fill="#f6f4ef" stroke="#a08a6a" stroke-width="1.8"/>
+  <text x="70" y="752" font-size="16" font-weight="700" fill="#5c4a2a">3 · SERVEUR BC-250 — MATÉRIEL ET SYSTÈME</text>
+  <text x="70" y="774" font-size="12" fill="#6b5940">L'inférence tourne sur l'hôte (systemd), pas dans Docker : maîtrise de Vulkan, de la mémoire unifiée et de la thermique.</text>
+
+  <rect x="70" y="790" width="520" height="240" rx="10" fill="#ffffff" stroke="#a08a6a"/>
+  <text x="86" y="814" font-size="13.5" font-weight="700" fill="#5c4a2a">Matériel — AMD BC-250</text>
+  <g font-size="11" fill="#5c4a2a">
+    <text x="86" y="840">APU Oberon · Zen 2 · RDNA2</text>
+    <text x="86" y="862">CPU : 8 cœurs / 16 threads (4+4 débloqués)</text>
+    <text x="86" y="884">GPU : 24 CU stock → 40 CU (BIOS P3.00)</text>
+    <text x="86" y="906">16 Go GDDR6 unifiés (RAM et VRAM partagées)</text>
+    <text x="86" y="928">GTT ~12,4 Go — hypothèse, non mesurée</text>
+    <text x="86" y="950">NVMe PCIe 2.0 x2 (~1 Go/s, pas 3,5 Go/s)</text>
+    <text x="86" y="972">DisplayPort présent (pas headless au sens strict)</text>
+    <text x="86" y="994">PTM 7950 sur l'APU · 2× Molex si 40 CU</text>
+    <text x="86" y="1016">cible thermique 24/7 : 75–80 °C</text>
+  </g>
+
+  <rect x="620" y="790" width="560" height="240" rx="10" fill="#ffffff" stroke="#a08a6a"/>
+  <text x="636" y="814" font-size="13.5" font-weight="700" fill="#5c4a2a">Système — Debian 13</text>
+  <g font-size="11" fill="#5c4a2a">
+    <text x="636" y="840">kernel 6.12 livré · 6.18 non établi (ADR-001)</text>
+    <text x="636" y="862">Mesa / RADV 25.1</text>
+    <text x="636" y="884">Vulkan uniquement — jamais CUDA, jamais ROCm</text>
+    <text x="636" y="906">ADR-002 : llama.cpp + Vulkan/RADV</text>
+    <text x="636" y="928">MemoryDenyWriteExecute INTERDIT (JIT shaders)</text>
+    <text x="636" y="950">zswap + swapfile 32 Go (16 Go partagés)</text>
+    <text x="636" y="972">Docker Engine · réseau prof-ai-engineer-llama 172.30.50.0/24</text>
+    <text x="636" y="994">gateway hôte 172.30.50.1 — jamais 172.17.0.1</text>
+    <text x="636" y="1016">8 cœurs utiles pour OCR, Whisper, indexation</text>
+  </g>
+
+  <rect x="1210" y="790" width="920" height="240" rx="10" fill="#f0e9fa" stroke="#7a5bb5" stroke-width="1.6"/>
+  <text x="1226" y="814" font-size="13.5" font-weight="700" fill="#4a3478">Service systemd — prof-ai-engineer-llama.service</text>
+  <g font-size="11" fill="#4a3478">
+    <text x="1226" y="840">User=llama · Group=llama · SupplementaryGroups=render</text>
+    <text x="1226" y="862">VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/radeon_icd.x86_64.json</text>
+    <text x="1226" y="884">ExecStartPre ×3 — fail-closed : réseau prof-ai-engineer-llama existe · gateway 172.30.50.1/24 présente · modèle lisible</text>
+    <text x="1226" y="906">ExecStart : llama-server -ngl 999 -c 8192 -ctk q4_0 -ctv q4_0 -fa on -b 512 -ub 512 -np 1 --jinja</text>
+    <text x="1226" y="928">écoute 172.30.50.1:8081 — jamais 0.0.0.0, jamais publié</text>
+    <text x="1226" y="950">durcissement : NoNewPrivileges · ProtectSystem=strict · PrivateTmp · ProtectHome</text>
+    <text x="1226" y="972">RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX · SystemCallFilter=@system-service</text>
+    <text x="1226" y="994">Restart=on-failure · RestartSec=10 · LimitMEMLOCK=infinity</text>
+    <text x="1226" y="1016">un échec de démarrage explicite vaut mieux qu'un serveur joignable mais muet</text>
+  </g>
+
+  <!-- ============================== BANDE 4 : DOCKER ============================== -->
+  <rect x="40" y="1060" width="2120" height="400" rx="14" fill="#f6f8fc" stroke="#5b7aa6" stroke-width="1.8"/>
+  <text x="70" y="1092" font-size="16" font-weight="700" fill="#22364d">4 · DOCKER — réseau prof-ai-engineer-internal (bridge)</text>
+  <text x="70" y="1114" font-size="12" fill="#4a5f77">Réalisé : deux services seulement — backend + postgres. L'interface web et ollama sont sortis du compose.</text>
+
+  <rect x="70" y="1130" width="470" height="310" rx="10" fill="#e9f4ec" stroke="#4c9a68" stroke-width="1.6"/>
+  <text x="86" y="1154" font-size="13.5" font-weight="700" fill="#255c3a">postgres</text>
+  <g font-size="11" fill="#255c3a">
+    <text x="86" y="1180">image pgvector/pgvector:pg16</text>
+    <text x="86" y="1202">POSTGRES_HOST_AUTH_METHOD=scram-sha-256</text>
+    <text x="86" y="1224">POSTGRES_DB=prof_ai_engineer (neuve, A3)</text>
+    <text x="86" y="1246">volume prof_ai_engineer_pgdata</text>
+    <text x="86" y="1268">init-db.sh monté en initdb</text>
+    <text x="86" y="1290">limites 2 Go · réservation 512 Mo</text>
+    <text x="86" y="1312">healthcheck pg_isready 10s</text>
+    <text x="86" y="1334">réseau prof-ai-engineer-internal uniquement</text>
+    <text x="86" y="1356">aucun port publié sur l'hôte</text>
+    <text x="86" y="1382" font-weight="700">l'index, jamais la vérité éditoriale</text>
+    <text x="86" y="1404">(ADR-004 : Git fait foi)</text>
+  </g>
+
+  <rect x="570" y="1130" width="560" height="310" rx="10" fill="#fdf0e6" stroke="#d08a4a" stroke-width="1.6"/>
+  <text x="586" y="1154" font-size="13.5" font-weight="700" fill="#7a4515">backend</text>
+  <g font-size="11" fill="#7a4515">
+    <text x="586" y="1180">build context ../backend · dockerfile Dockerfile</text>
+    <text x="586" y="1202">FastAPI + uvicorn · :8000 (interne)</text>
+    <text x="586" y="1224">volumes : ../knowledge:ro · prof_ai_engineer_uploads</text>
+    <text x="586" y="1246">networks : prof-ai-engineer-internal + prof-ai-engineer-llama</text>
+    <text x="586" y="1268">extra_hosts : llama-host:172.30.50.1</text>
+    <text x="586" y="1290">limites 2 Go · réservation 512 Mo</text>
+    <text x="586" y="1312">healthcheck curl /health</text>
+    <text x="586" y="1334">API_TOKEN + API_TOKEN_SOURCE injectés</text>
+    <text x="586" y="1356">depends_on postgres (service_healthy)</text>
+  </g>
+  <rect x="586" y="1370" width="528" height="54" rx="8" fill="#eaf6ee" stroke="#2f6b48" stroke-width="1.6"/>
+  <text x="600" y="1390" font-size="11" font-weight="700" fill="#1e5636">CORRIGÉ · COPY api/ /app/api/ actif · context ../backend</text>
+  <text x="600" y="1410" font-size="11" fill="#1e5636">CORRIGÉ · .dockerignore réécrit · image sans torch/ROCm/ffmpeg</text>
+
+  <rect x="1160" y="1130" width="430" height="310" rx="10" fill="#f4f4f4" stroke="#b0b0b0" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <text x="1176" y="1154" font-size="13.5" font-weight="700" fill="#5c5c5c">interface web — RETIRÉE du dépôt</text>
+  <g font-size="11" fill="#6b6b6b">
+    <text x="1176" y="1180">React + Nginx : supprimés</text>
+    <text x="1176" y="1202">19 fichiers d'interface sortis</text>
+    <text x="1176" y="1224">Remplacés par Odysseus via MCP</text>
+    <text x="1176" y="1246">Aucun code mort conservé</text>
+    <text x="1176" y="1268">Aucun test ne les référençait</text>
+    <text x="1176" y="1290">Le compose ne les servait plus</text>
+    <text x="1176" y="1312">P0 #4 #5 #6 #7 disparus avec eux</text>
+    <text x="1176" y="1340" font-weight="700">ADR-007</text>
+    <text x="1176" y="1362">le dépôt ne livre que le serveur</text>
+    <text x="1176" y="1390">le client vit hors dépôt</text>
+  </g>
+
+  <rect x="1620" y="1130" width="510" height="310" rx="10" fill="#f4f4f4" stroke="#b0b0b0" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <text x="1636" y="1154" font-size="13.5" font-weight="700" fill="#5c5c5c">ollama — SERVICE SUPPRIMÉ, CODE RÉSIDUEL</text>
+  <g font-size="11" fill="#6b6b6b">
+    <text x="1636" y="1180">service + volume retirés du compose</text>
+    <text x="1636" y="1202">8 variables OLLAMA_* retirées du compose</text>
+    <text x="1636" y="1224">OllamaLLMClient encore dans dependencies.py</text>
+    <text x="1636" y="1246">LocalEmbeddingProvider encore présent</text>
+    <text x="1636" y="1268">config.py : 11 propriétés OLLAMA_* purgées</text>
+    <text x="1636" y="1290">docstrings de /chat parlent encore d'Ollama</text>
+    <text x="1636" y="1318" font-weight="700">Phase E : purge du code mort</text>
+    <text x="1636" y="1340">→ aucun client LLM alternatif</text>
+    <text x="1636" y="1362">→ llama-server reste seul moteur</text>
+    <text x="1636" y="1390">README dit déjà « aucun Ollama »</text>
+  </g>
+
+  <!-- ============================== BANDE 5 : LLAMA-SERVER ============================== -->
+  <rect x="40" y="1470" width="2120" height="250" rx="14" fill="#f0e9fa" stroke="#7a5bb5" stroke-width="1.8"/>
+  <text x="70" y="1502" font-size="16" font-weight="700" fill="#4a3478">5 · INFÉRENCE — trois serveurs llama.cpp sur l'hôte (Vulkan/RADV)</text>
+  <text x="70" y="1524" font-size="12" fill="#4a3478">Aucun port publié. Joignables uniquement depuis le réseau prof-ai-engineer-llama, via le nom DNS llama-host.</text>
+
+  <rect x="70" y="1540" width="670" height="160" rx="10" fill="#ffffff" stroke="#7a5bb5"/>
+  <text x="86" y="1564" font-size="13" font-weight="700" fill="#4a3478">:8081 — chat / completion</text>
+  <g font-size="11" fill="#4a3478">
+    <text x="86" y="1590">Qwen2.5-7B-Instruct-Q6_K.gguf</text>
+    <text x="86" y="1612">6,254 Go · SHA256 épinglé</text>
+    <text x="86" y="1634">API OpenAI-compatible</text>
+    <text x="86" y="1656">génération structurée (JSON Schema)</text>
+    <text x="86" y="1678">décrit dans l'unité systemd</text>
+  </g>
+
+  <rect x="765" y="1540" width="670" height="160" rx="10" fill="#ffffff" stroke="#7a5bb5"/>
+  <text x="781" y="1564" font-size="13" font-weight="700" fill="#4a3478">:8082 — embeddings</text>
+  <g font-size="11" fill="#4a3478">
+    <text x="781" y="1590">Qwen3-Embedding-0.6B</text>
+    <text x="781" y="1612">1024 dimensions (vector(1024))</text>
+    <text x="781" y="1634">élu par mesure G6-T02 : marge 0,766 vs 0,724</text>
+    <text x="781" y="1656">instruction côté REQUÊTE seulement</text>
+    <text x="781" y="1678">bge-m3 ne sert plus qu'au tokenizer du chunking</text>
+  </g>
+
+  <rect x="1460" y="1540" width="670" height="160" rx="10" fill="#ffffff" stroke="#7a5bb5"/>
+  <text x="1476" y="1564" font-size="13" font-weight="700" fill="#4a3478">:8083 — reranker</text>
+  <g font-size="11" fill="#4a3478">
+    <text x="1476" y="1590">Qwen3-Reranker-0.6B-Q8_0</text>
+    <text x="1476" y="1612">llama-server --rerank</text>
+    <text x="1476" y="1634">réordonne les top_k après RRF</text>
+    <text x="1476" y="1656">câblé : get_reranker() → RAGEngine</text>
+    <text x="1476" y="1678">en échec il rend [] silencieusement (P1)</text>
+  </g>
+
+  <!-- ============================== BANDE 6 : BACKEND INTERNE ============================== -->
+  <rect x="40" y="1740" width="2120" height="420" rx="14" fill="#fffaf3" stroke="#d08a4a" stroke-width="1.8"/>
+  <text x="70" y="1772" font-size="16" font-weight="700" fill="#7a4515">6 · BACKEND — composition, agents et chaîne RAG</text>
+  <text x="70" y="1794" font-size="12" fill="#7a4515">Architecture en ports et adaptateurs : protocols.py définit les contrats, dependencies.py câble les implémentations, RAGEngine est la façade.</text>
+
+  <rect x="70" y="1810" width="670" height="160" rx="10" fill="#ffffff" stroke="#d08a4a"/>
+  <text x="86" y="1834" font-size="13" font-weight="700" fill="#7a4515">API FastAPI — 10 routes</text>
+  <g font-size="10.5" fill="#7a4515">
+    <text x="86" y="1858">POST /chat · POST /feedback · GET /chat/history</text>
+    <text x="86" y="1878">POST /documents/upload · GET /documents/list</text>
+    <text x="86" y="1898">DELETE /documents/{file_id}</text>
+    <text x="86" y="1918">GET /indexing/status · POST /indexing/directory</text>
+    <text x="86" y="1938">POST /indexing/reset · GET /health</text>
+    <text x="86" y="1958" font-weight="700">9 routes derrière verify_api_token · /health public</text>
+  </g>
+
+  <rect x="765" y="1810" width="670" height="160" rx="10" fill="#ffffff" stroke="#d08a4a"/>
+  <text x="781" y="1834" font-size="13" font-weight="700" fill="#7a4515">Laya Router — planificateur (aucun LLM)</text>
+  <g font-size="10.5" fill="#7a4515">
+    <text x="781" y="1858">intention : factuel · procédural · comparatif</text>
+    <text x="781" y="1878">exploratoire · hors-sujet</text>
+    <text x="781" y="1898">complexité : simple · moyen · complexe</text>
+    <text x="781" y="1918">→ RetrievalPlan : top_k, threshold,</text>
+    <text x="781" y="1938">lexical_variant, use_reranker</text>
+    <text x="781" y="1958" font-weight="700" fill="#9b1c1c">axe métier SUPPRIMÉ (enum, mots-clés, détection)</text>
+  </g>
+
+  <rect x="1460" y="1810" width="670" height="160" rx="10" fill="#ffffff" stroke="#4c9a68"/>
+  <text x="1476" y="1834" font-size="13" font-weight="700" fill="#255c3a">Retriever — une seule requête SQL</text>
+  <g font-size="10.5" fill="#255c3a">
+    <text x="1476" y="1858">dense : embedding &lt;=&gt; $1 · HNSW cosinus · LIMIT top_k</text>
+    <text x="1476" y="1878">lexical : content_tsv @@ plainto_tsquery / to_tsquery</text>
+    <text x="1476" y="1898">RRF : score = Σ 1/(60 + rang) · FULL OUTER JOIN</text>
+    <text x="1476" y="1918">over-fetch top_k×2 puis slicing Python</text>
+    <text x="1476" y="1938">expose rrf_score · dense_rank · lexical_rank</text>
+    <text x="1476" y="1958" font-weight="700" fill="#9b1c1c">2 branches SQL (hybride / dense) au lieu de 4</text>
+  </g>
+
+  <rect x="70" y="1990" width="670" height="150" rx="10" fill="#ffffff" stroke="#7a5bb5"/>
+  <text x="86" y="2014" font-size="13" font-weight="700" fill="#4a3478">Generator — sortie structurée obligatoire</text>
+  <g font-size="10.5" fill="#4a3478">
+    <text x="86" y="2038">generate_claims → LayaPayload</text>
+    <text x="86" y="2058">{declined, claims:[{text, chunk_id, quote}]}</text>
+    <text x="86" y="2078">extra="forbid" : aucun champ inconnu accepté</text>
+    <text x="86" y="2098">aucune réponse documentaire en texte libre</text>
+    <text x="86" y="2118">temperature 0.3 · top_p 0.9 · num_ctx 4096</text>
+  </g>
+
+  <rect x="765" y="1990" width="670" height="150" rx="10" fill="#fdeaea" stroke="#c56a6a" stroke-width="1.8"/>
+  <text x="781" y="2014" font-size="13" font-weight="700" fill="#7d2b2b">Laya Quality Gate — cour déterministe</text>
+  <g font-size="10.5" fill="#7d2b2b">
+    <text x="781" y="2038">C1 citation_in_context · C2 source_traceable</text>
+    <text x="781" y="2058">C3 declared_format · C4 verbatim_span</text>
+    <text x="781" y="2078">C5 context_sufficient · C6 gate_failure</text>
+    <text x="781" y="2098">fonction pure : aucune E/S, aucun retry, aucun LLM</text>
+    <text x="781" y="2118">laya-gate-v1 · fail-closed (ADR-005) — INTACT</text>
+  </g>
+
+  <rect x="1460" y="1990" width="670" height="150" rx="10" fill="#f4f4f4" stroke="#8a8a8a" stroke-dasharray="5 3"/>
+  <text x="1476" y="2014" font-size="13" font-weight="700" fill="#4d4d4d">Évaluation et agents — hors chemin critique</text>
+  <g font-size="10.5" fill="#5c5c5c">
+    <text x="1476" y="2038">Juge : score 0-1 + critères (faithfulness…)</text>
+    <text x="1476" y="2058">Avocat du diable : détection de défauts</text>
+    <text x="1476" y="2078">AUTO_EVALUATE=false par défaut</text>
+    <text x="1476" y="2098">écrit response_evaluations / response_issues</text>
+    <text x="1476" y="2118">aucun agent LLM dans le chemin de réponse</text>
+  </g>
+
+  <!-- ============================== BANDE 7 : POSTGRESQL ============================== -->
+  <rect x="40" y="2180" width="2120" height="290" rx="14" fill="#e9f4ec" stroke="#4c9a68" stroke-width="1.8"/>
+  <text x="70" y="2212" font-size="16" font-weight="700" fill="#255c3a">7 · POSTGRESQL 16 + pgvector — quatre tables</text>
+  <text x="70" y="2234" font-size="12" fill="#255c3a">Extensions : vector · pg_trgm · uuid-ossp · base prof_ai_engineer · PostgreSQL = index opérationnel, jamais source de connaissance</text>
+
+  <rect x="70" y="2250" width="470" height="200" rx="10" fill="#ffffff" stroke="#4c9a68"/>
+  <text x="86" y="2274" font-size="12.5" font-weight="700" fill="#255c3a">rag_chunks</text>
+  <g font-size="10" fill="#255c3a">
+    <text x="86" y="2296">id · file_id · filename · chunk_index</text>
+    <text x="86" y="2314">content · metadata jsonb</text>
+    <text x="86" y="2332">embedding vector(1024)</text>
+    <text x="86" y="2350">content_tsv tsvector · created_at</text>
+    <text x="86" y="2368">UNIQUE(file_id, chunk_index)</text>
+    <text x="86" y="2392" font-weight="700">HNSW m=16 ef_construction=64</text>
+    <text x="86" y="2410">GIN content_tsv · idx file_id</text>
+    <text x="86" y="2428" fill="#9b1c1c">idx métier supprimé (v1.5)</text>
+    <text x="86" y="2444">≈16 962 chunks visés (pas 320 · 400/80)</text>
+  </g>
+
+  <rect x="565" y="2250" width="470" height="200" rx="10" fill="#ffffff" stroke="#4c9a68"/>
+  <text x="581" y="2274" font-size="12.5" font-weight="700" fill="#255c3a">conversations</text>
+  <g font-size="10" fill="#255c3a">
+    <text x="581" y="2296">id uuid · session_id · timestamp</text>
+    <text x="581" y="2314">user_query · model_response</text>
+    <text x="581" y="2332">rag_context · rag_sources jsonb</text>
+    <text x="581" y="2350">rag_used · chunks_used · rag_threshold</text>
+    <text x="581" y="2368">response_time_ms · model_name</text>
+    <text x="581" y="2392" fill="#9b1c1c" font-weight="700">colonne metier SUPPRIMÉE</text>
+    <text x="581" y="2410" fill="#9b1c1c">CHECK valid_metier SUPPRIMÉE</text>
+    <text x="581" y="2432">→ plus d'étiquette posée à l'ingestion</text>
+  </g>
+
+  <rect x="1060" y="2250" width="470" height="200" rx="10" fill="#ffffff" stroke="#4c9a68"/>
+  <text x="1076" y="2274" font-size="12.5" font-weight="700" fill="#255c3a">response_evaluations</text>
+  <g font-size="10" fill="#255c3a">
+    <text x="1076" y="2296">conversation_id FK ON DELETE CASCADE</text>
+    <text x="1076" y="2314">auto_score CHECK 0..1</text>
+    <text x="1076" y="2332">auto_criteria jsonb</text>
+    <text x="1076" y="2350">human_rating CHECK 1..5</text>
+    <text x="1076" y="2368">human_feedback · improved_response</text>
+    <text x="1076" y="2386">is_golden</text>
+    <text x="1076" y="2408" font-weight="700">UNIQUE(conversation_id)</text>
+    <text x="1076" y="2430">sert à construire le golden set par l'usage</text>
+  </g>
+
+  <rect x="1555" y="2250" width="575" height="200" rx="10" fill="#ffffff" stroke="#4c9a68"/>
+  <text x="1571" y="2274" font-size="12.5" font-weight="700" fill="#255c3a">response_issues</text>
+  <g font-size="10" fill="#255c3a">
+    <text x="1571" y="2296">conversation_id FK · evaluation_run_id</text>
+    <text x="1571" y="2314">issue_type CHECK : hallucination · incomplete</text>
+    <text x="1571" y="2332">off-topic · low_relevance · no_citations</text>
+    <text x="1571" y="2350">hallucination_markers · other</text>
+    <text x="1571" y="2368">claim_hash CHAR(64) · description · detected_at</text>
+    <text x="1571" y="2390" font-weight="700">UNIQUE(conversation_id, evaluation_run_id,</text>
+    <text x="1571" y="2408" font-weight="700">issue_type, claim_hash)</text>
+    <text x="1571" y="2430">→ idempotence des passes d'évaluation</text>
+  </g>
+
+  <!-- ============================== BANDE 8 : GARDE-FOUS ============================== -->
+  <rect x="40" y="2490" width="2120" height="260" rx="14" fill="#fdeaea" stroke="#c56a6a" stroke-width="1.8"/>
+  <text x="70" y="2522" font-size="16" font-weight="700" fill="#7d2b2b">8 · GARDE-FOUS</text>
+  <text x="70" y="2544" font-size="12" fill="#7d2b2b">Ce qui empêche une réponse fausse d'atteindre l'étudiant.</text>
+
+  <rect x="70" y="2560" width="1010" height="170" rx="10" fill="#ffffff" stroke="#c56a6a"/>
+  <text x="86" y="2584" font-size="12.5" font-weight="700" fill="#7d2b2b">Décision du Gate — ordre fail-closed</text>
+  <g font-size="10.5" fill="#7d2b2b">
+    <text x="86" y="2608">refuse si : C6 · declined · non C5 · aucune claim · une claim unproven</text>
+    <text x="86" y="2628">answer high si toutes les claims sont proven · answer medium sinon</text>
+    <text x="86" y="2648">proven = C1 et C2 et C3 et C4 · traced = C1 et C2 et C3 sans C4</text>
+    <text x="86" y="2668">confidence_level ∈ {high, medium, low} — enum, jamais un flottant</text>
+    <text x="86" y="2688">un refus affiche exactement LAYA_REFUSAL_MESSAGE, jamais le texte du modèle</text>
+    <text x="86" y="2708">C3 échoue tant que le contrat de format n'est pas livré : high inatteignable, c'est voulu</text>
+    <text x="86" y="2726">une liste de claims vide ne vaut pas high : un vide ne prouve rien</text>
+  </g>
+
+  <rect x="1110" y="2560" width="1020" height="170" rx="10" fill="#ffffff" stroke="#c56a6a"/>
+  <text x="1126" y="2584" font-size="12.5" font-weight="700" fill="#7d2b2b">Règles non négociables (AGENTS.md)</text>
+  <g font-size="10.5" fill="#7d2b2b">
+    <text x="1126" y="2608">1 · Vulkan uniquement, jamais CUDA — MemoryDenyWriteExecute casserait RADV</text>
+    <text x="1126" y="2628">2 · jamais 172.17.0.1 : réseau déclaré prof-ai-engineer-llama + host-gateway</text>
+    <text x="1126" y="2648">3 · mesurer, ne pas seuiller : aucun seuil ne conditionne une décision</text>
+    <text x="1126" y="2668">4 · confidence_level est un enum de chaînes, pas une probabilité</text>
+    <text x="1126" y="2688">5 · jamais de provenance inventée : SHA-256 complet (64 hex), pas un nom de fichier</text>
+    <text x="1126" y="2708">6 · caractérisation en lecture seule : ni TTM, ni kernel, ni voltage, ni /sys</text>
+    <text x="1126" y="2726">format déclaré ∈ {markdown, text, pdf, docx} — vocabulaire fermé, aucun synonyme</text>
+  </g>
+
+  <!-- ============================== BANDE 9 : INGESTION ============================== -->
+  <rect x="40" y="2770" width="2120" height="270" rx="14" fill="#fff8e1" stroke="#c9a227" stroke-width="1.8"/>
+  <text x="70" y="2802" font-size="16" font-weight="700" fill="#6b5410">9 · INGESTION ET CORPUS</text>
+  <text x="70" y="2824" font-size="12" fill="#6b5410">Le passage raw → knowledge est éditorial ; l'indexation est une étape suivante et optionnelle.</text>
+
+  <rect x="70" y="2840" width="620" height="180" rx="10" fill="#ffffff" stroke="#c9a227"/>
+  <text x="86" y="2864" font-size="12.5" font-weight="700" fill="#6b5410">knowledge/ — OKF v0.2</text>
+  <g font-size="10.5" fill="#6b5410">
+    <text x="86" y="2888">Git = vérité éditoriale (ADR-004)</text>
+    <text x="86" y="2908">index.md (okf_version 0.2) · log.md · sources/</text>
+    <text x="86" y="2928">frontmatter : type obligatoire · format déclaré</text>
+    <text x="86" y="2948">sources traçables · status · stale_after</text>
+    <text x="86" y="2968">raw/ jamais modifié, non versionné</text>
+    <text x="86" y="2988">format n'est pas déduit de l'extension</text>
+    <text x="86" y="3008">ni d'un mimeType, ni d'un frontmatter présent</text>
+  </g>
+
+  <rect x="720" y="2840" width="670" height="180" rx="10" fill="#ffffff" stroke="#c9a227"/>
+  <text x="736" y="2864" font-size="12.5" font-weight="700" fill="#6b5410">Pipeline d'ingestion</text>
+  <g font-size="10.5" fill="#6b5410">
+    <text x="736" y="2888">extracteurs : PDFExtractor · docx · pptx</text>
+    <text x="736" y="2908">EPUB : ebooklib → markdown (à brancher)</text>
+    <text x="736" y="2928">WhisperTranscriber — hors Docker, en amont</text>
+    <text x="736" y="2948">OCR rapidocr-onnxruntime pour les figures</text>
+    <text x="736" y="2968">DefaultChunker : 400 tokens / 80 overlap</text>
+    <text x="736" y="2988">tokenizer BGE-M3 (mesuré, pas estimé)</text>
+    <text x="736" y="3008">Indexer → :8082 → rag_chunks</text>
+  </g>
+
+  <rect x="1420" y="2840" width="710" height="180" rx="10" fill="#ffffff" stroke="#c9a227"/>
+  <text x="1436" y="2864" font-size="12.5" font-weight="700" fill="#6b5410">Livres AI — corpus cible, mesuré 2026-12-20</text>
+  <g font-size="10.5" fill="#6b5410">
+    <text x="1436" y="2888">18 PDF · 8 246 pages · 13 923 638 caractères</text>
+    <text x="1436" y="2908">12 EPUB · 6 702 199 caractères</text>
+    <text x="1436" y="2928">total 20 625 837 car. → ≈16 962 chunks (pas 320)</text>
+    <text x="1436" y="2948">3 fichiers .torrent — non du corpus</text>
+    <text x="1436" y="2968">0,67 Go · 18/18 PDF extractibles · 0 scan</text>
+    <text x="1436" y="2988">453 618 images déclarées → 2 998 réelles</text>
+    <text x="1436" y="3008">2 998 figures ≥200 px → OCR ≈ 78 min CPU</text>
+  </g>
+
+  <!-- ============================== BANDE 10 : DETTE ============================== -->
+  <rect x="40" y="3060" width="2120" height="96" rx="14" fill="#ffffff" stroke="#5b7aa6" stroke-width="1.6"/>
+  <text x="70" y="3086" font-size="13.5" font-weight="700" fill="#22364d">CE QUI RESTE À FAIRE — et ce qui est déjà du patrimoine</text>
+
+  <rect x="70" y="3096" width="670" height="46" rx="8" fill="#fff0f0" stroke="#c53030"/>
+  <text x="84" y="3115" font-size="10.5" font-weight="700" fill="#9b1c1c">P0 restant (1 sur 3) : serveur MCP `prof_ai_engineer` absent</text>
+  <text x="84" y="3133" font-size="10.5" fill="#9b1c1c">Dockerfile et build context CORRIGÉS · endpoint MCP à authentifier (A4)</text>
+
+  <rect x="765" y="3096" width="670" height="46" rx="8" fill="#fff8e1" stroke="#c9a227"/>
+  <text x="779" y="3115" font-size="10.5" font-weight="700" fill="#6b5410">P1 restants (7 sur 10) · 3 disparus avec la purge métier (#8 #9 #11)</text>
+  <text x="779" y="3133" font-size="10.5" fill="#6b5410">dict mutable · HORS_SUJET · 4 seuils · reranker muet · LLM sur vide · /health · ENABLE_LOGGING</text>
+
+  <rect x="1460" y="3096" width="670" height="46" rx="8" fill="#f4f4f4" stroke="#b0b0b0" stroke-dasharray="5 3"/>
+  <text x="1474" y="3115" font-size="10.5" font-weight="700" fill="#5c5c5c">Retiré du dépôt : interface web · journaux de chantier · spécifications v1.3</text>
+  <text x="1474" y="3133" font-size="10.5" fill="#5c5c5c">bc250-beast : modules 00–04, 05 (undervolt), 09 — jamais le module 06 (OC GPU)</text>
+
+  <rect x="70" y="3162" width="1060" height="58" rx="8" fill="#eef7ee" stroke="#2f7d4f"/>
+  <text x="84" y="3180" font-size="10.5" font-weight="700" fill="#255c3a">CORRIGÉS (10) — entrées non bornées, valeurs écrasées, arrêt brutal, upload sans plafond, frontière HTTP</text>
+  <text x="84" y="3196" font-size="10.5" fill="#255c3a">ChatRequest borné · threshold 0.0 honoré · _bg_tasks drainées · MAX_UPLOAD_SIZE appliqué</text>
+  <text x="84" y="3211" font-size="10.5" fill="#255c3a">413 · Content-Length refusé avant lecture · session_id/UUID bornés · stop_grace_period 30s · ruff 61→0 · 551 tests</text>
+
+  <!-- ============================== LEGENDE ============================== -->
+  <text x="70" y="3230" font-size="10.5" fill="#7a8794">Légende des couleurs — bleu : client et protocole · vert : réseau et données · marron : matériel et système · violet : inférence · orange : backend · rouge : garde-fous et dette · jaune : corpus · gris pointillé : patrimoine ou legacy</text>
+
+</svg>

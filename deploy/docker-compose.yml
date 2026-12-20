@@ -1,0 +1,141 @@
+# =============================================================================
+# Prof IA Engineer v1.5 — docker-compose.yml
+# =============================================================================
+# Deux services seulement : PostgreSQL+pgvector et le backend FastAPI.
+#
+# L'inférence (LLM, embeddings, reranker) tourne HORS Docker, sur l'hôte BC-250,
+# via llama-server en Vulkan/RADV sur 172.30.50.1:8081/8082/8083 (ADR-002/003/006).
+#
+# Ce qui a été retiré et pourquoi :
+#   frontend  → A1 : Odysseus consomme l'API via MCP, plus d'UI servie ici
+#   nginx     → A1 + A4 : aucun port 80/443 publié, réseau privé uniquement
+#   ollama    → ADR-002/006 : llama-server remplace Ollama
+#   OLLAMA_*  → 8 variables mortes, supprimées
+#
+# Aucun port n'est publié vers l'hôte. L'accès se fait par le réseau
+# prof-ai-engineer-internal (ou par un tunnel explicite, hors de ce fichier).
+# =============================================================================
+
+services:
+  # ─────────────────────────────────────────────────────────────────────────────
+  # PostgreSQL + pgvector — base unique (conversations + vecteurs)
+  # ─────────────────────────────────────────────────────────────────────────────
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: prof-ai-engineer-postgres
+    restart: unless-stopped
+    env_file:
+      - ../.env
+    environment:
+      POSTGRES_DB: prof_ai_engineer
+      POSTGRES_USER: user
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+    volumes:
+      - prof_ai_engineer_pgdata:/var/lib/postgresql/data
+      - ./init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
+    networks:
+      - prof-ai-engineer-internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d prof_ai_engineer"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 512M
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Backend FastAPI — API RAG (chat, indexing, documents, evaluation)
+  # ─────────────────────────────────────────────────────────────────────────────
+  backend:
+    build:
+      # Le contexte est `backend/` : le Dockerfile y fait `COPY requirements.txt .`
+      # et `COPY api/ /app/api/`.
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: prof-ai-engineer-backend
+    restart: unless-stopped
+    # Docker tue après 10 s par défaut ; le drainage des tâches d'arrière-plan
+    # (main.py:_drain_bg_tasks) prend jusqu'à 25 s. Sans ce délai, une
+    # persistance en cours serait perdue au SIGKILL.
+    stop_grace_period: 30s
+    env_file:
+      - ../.env
+    environment:
+      # Application — v1.5 partout (A2)
+      APP_NAME: "Prof IA Engineer v1.5 (BC-250)"
+      APP_VERSION: "1.5.0"
+      DEBUG: "false"
+
+      # PostgreSQL (via réseau interne)
+      # DATABASE_URL vient de ../.env via env_file (voir .env.example).
+
+      # llama-server (hôte BC-250 via réseau prof-ai-engineer-llama)
+      # ADR-003 : host-gateway = 172.30.50.1 dans le réseau prof-ai-engineer-llama
+      LLAMA_SERVER_URL: http://llama-host:8081
+      LLAMA_EMBEDDINGS_URL: http://llama-host:8082
+      LLAMA_RERANKER_URL: http://llama-host:8083
+      LLAMA_MODEL: Qwen2.5-7B-Instruct-Q6_K
+
+      # Embeddings (Qwen3-Embedding-0.6B-Q8_0 — décision G6-T02)
+      LLAMA_EMBEDDINGS_QUERY_INSTRUCTION: "Given a web search query, retrieve relevant passages that answer the query"
+
+      # RAG Configuration
+      RAG_THRESHOLD: 0.72
+      RAG_TOP_K: 5
+
+      # API Security
+      API_TOKEN: ${API_TOKEN}
+      API_TOKEN_SOURCE: ${API_TOKEN_SOURCE}
+
+      # Upload
+      UPLOAD_DIR: /app/data/uploads
+    volumes:
+      - ../knowledge:/app/knowledge:ro
+      - prof_ai_engineer_uploads:/app/data/uploads
+    networks:
+      - prof-ai-engineer-internal
+      - prof-ai-engineer-llama
+    extra_hosts:
+      - "llama-host:172.30.50.1"  # ADR-003 : passerelle hôte vers conteneurs
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 512M
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Réseaux
+# ─────────────────────────────────────────────────────────────────────────────
+networks:
+  prof-ai-engineer-internal:
+    driver: bridge
+    name: prof-ai-engineer-internal
+  prof-ai-engineer-llama:
+    driver: bridge
+    name: prof-ai-engineer-llama
+    # Réseau dédié pour llama.cpp (hôte BC-250)
+    # Gateway 172.30.50.1 configurée sur l'hôte
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Volumes persistants
+# ─────────────────────────────────────────────────────────────────────────────
+volumes:
+  prof_ai_engineer_pgdata:
+    name: prof_ai_engineer_pgdata
+  prof_ai_engineer_uploads:
+    name: prof_ai_engineer_uploads

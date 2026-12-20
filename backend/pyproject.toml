@@ -1,0 +1,27 @@
+[project]
+name = "prof-ai-engineer"
+version = "1.5.0"
+license = "MIT"
+description = "RAG local avec vérification déterministe des réponses (AMD BC-250)"
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "SIM", "LOG"]
+ignore = ["E501", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "integration: tests that require a real PostgreSQL instance",
+]
+asyncio_mode = "auto"
