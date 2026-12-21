@@ -590,9 +590,16 @@ class LlamaCppReranker:
         self._client.close()
 
 
-def get_reranker() -> LlamaCppReranker:
-    """Reranker canonique : llama-server :8083 (choix définitif G6-T02)."""
+def get_reranker() -> LlamaCppReranker | None:
+    """Reranker canonique : llama-server :8083 (opt-in, désactivé par défaut).
+
+    Retourne None quand RERANKER_ENABLED=false (défaut) : le service reranker
+    n'est pas installé par install.sh sauf --with-reranker. Un reranker None
+    signifie explicitement « off » (pas d'appel réseau, pas d'échec masqué).
+    """
     settings = get_settings_cached()
+    if not settings.RERANKER_ENABLED:
+        return None
     return LlamaCppReranker(settings.LLAMA_RERANKER_URL)
 
 

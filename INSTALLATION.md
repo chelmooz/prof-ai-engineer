@@ -576,7 +576,7 @@ curl -X POST http://localhost:8001/indexing/directory \
 
 [llm-wiki-compiler](https://github.com/atomicstrata/llm-wiki-compiler)
 compile des sources brutes (URLs, PDF, transcripts YouTube, sessions
-Claude/Codex) en un wiki markdown sourcé et cité, **avec votre llama-server
+d'agent de code) en un wiki markdown sourcé et cité, **avec votre llama-server
 comme LLM** (endpoint OpenAI-compatible) :
 
 ```bash

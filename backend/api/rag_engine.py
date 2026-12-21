@@ -394,34 +394,37 @@ class Retriever:
             query_vec, top_k, adaptive_threshold, query, lexical_variant
         )
 
-        # Appliquer le reranker si disponible et demandé
+        # Appliquer le reranker si disponible et demande
+        reranker_state = "off"
         if use_reranker and self._reranker and results:
+            reranker_state = "on"
             try:
-                documents = [r["text"] for r in results]
+                documents = [r["content"] for r in results]
                 rerank_scores = await asyncio.to_thread(
                     self._reranker.rerank, query, documents
                 )
-                # Réordonner selon les scores de rerank
+                # Reordonner selon les scores de rerank
                 if rerank_scores and len(rerank_scores) == len(results):
                     for i, r in enumerate(results):
                         r["rerank_score"] = rerank_scores[i]
                     results.sort(key=lambda x: x.get("rerank_score", 0.0), reverse=True)
-                    # Mettre à jour les rangs
-                    for i, r in enumerate(results):
-                        r["rank"] = i + 1
+                    logger.debug("Reranker applique - resultats reordonnes")
+                else:
+                    reranker_state = "error:invalid_scores"
+                    logger.warning("Reranker a retourne un nombre incorrect de scores")
             except Exception as e:
-                logger.warning(f"Reranker error: {e} — résultats non rerankés")
+                reranker_state = f"error:{type(e).__name__}"
+                logger.warning(f"Reranker error: {e} - resultats non rerankes")
 
-        # Honnêteté du log : en mode hybride, les lexicaux seuls ressortent
-        # avec score 0.0 (cosinus NULL) et ne satisfont PAS le seuil dense.
-        n_dense = sum(1 for r in results if r["score"] >= adaptive_threshold)
+        n_dense = sum(1 for r in results if float(r.get("score", 0.0) or 0.0) >= adaptive_threshold)
         n_lexical = len(results) - n_dense
         logger.info(
             f"📚 {len(results)} chunks retenus (top {top_k}) : "
             f"{n_dense} dense ≥ seuil {adaptive_threshold:.2f}, {n_lexical} lexical-only "
             f"(lang={self.detect_language(query)}, "
-            f"lexical={lexical_variant}, reranker={'on' if use_reranker and self._reranker else 'off'})"
+            f"lexical={lexical_variant}, reranker={reranker_state})"
         )
+
         return results
 
     async def check_db_health(self) -> None:

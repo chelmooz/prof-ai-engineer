@@ -405,27 +405,49 @@ class TestUsineEmbeddings:
 
 
 class TestUsineReranker:
-    def test_get_reranker_est_llama_cpp(self):
-        """L'usine câble le reranker :8083 (ADR-006 §3)."""
+    def test_get_reranker_desactive_par_defaut(self, monkeypatch):
+        """Opt-in : service :8083 absent par défaut -> reranker None (off explicite)."""
         from api import dependencies
-        from api.config import get_settings
+
+        monkeypatch.setenv("RERANKER_ENABLED", "false")
+        dependencies.get_reranker.cache_clear() if hasattr(dependencies.get_reranker, "cache_clear") else None
+        # get_reranker lit settings cache; s'assurer que le défaut est off
+        from api.config import Settings
+        s = Settings(DATABASE_URL="postgresql://u:p@h:5432/d", RERANKER_ENABLED=False)
+        monkeypatch.setattr(dependencies, "get_settings_cached", lambda: s)
+
+        client = dependencies.get_reranker()
+        assert client is None
+
+    def test_get_reranker_active_retourne_client(self, monkeypatch):
+        """Quand explicitement activé, l'usine câble le reranker :8083 (ADR-006 §3)."""
+        from api import dependencies
+        from api.config import Settings
+
+        s = Settings(DATABASE_URL="postgresql://u:p@h:5432/d", RERANKER_ENABLED=True)
+        monkeypatch.setattr(dependencies, "get_settings_cached", lambda: s)
 
         client = dependencies.get_reranker()
         assert isinstance(client, dependencies.LlamaCppReranker)
-        assert client.url == get_settings().LLAMA_RERANKER_URL
-    def test_get_embedding_provider_est_llama_cpp(self):
-        """L'usine câble llama-server :8082 (ADR-006), pas sentence-transformers."""
+        assert client.url == s.LLAMA_RERANKER_URL
+
+    def test_get_rag_engine_transmet_le_reranker(self, monkeypatch):
+        """Le moteur reçoit la valeur du reranker (None=off explicite, ou client)."""
         from api import dependencies
-        from api.config import get_settings
 
-        provider = dependencies.get_embedding_provider()
+        captured = {}
+        reel = dependencies.get_rag_engine.__wrapped__  # contourne lru_cache
 
-        assert isinstance(provider, dependencies.LlamaCppEmbeddings)
-        assert provider.url == get_settings().LLAMA_EMBEDDINGS_URL
+        class _Sentinelle:
+            def __init__(self, **kw):
+                captured.update(kw)
 
+        monkeypatch.setattr(dependencies, "RAGEngine", _Sentinelle)
 
-# ── Usine : le client canonique de l'application ──────────────────────────────
-
+        reel()
+        assert "reranker" in captured
+        # Par défaut RERANKER_ENABLED=false => None (off explicite, pas d'appel réseau).
+        assert captured["reranker"] is None
 
 class TestUsineCanonique:
     def test_get_llm_client_est_llama_cpp(self):

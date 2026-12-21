@@ -42,6 +42,7 @@ from .schemas import (
     HealthResponse,
     LayaContextSegment,
     LayaResult,
+    LayaPayload,
     LayaVerdict,
 )
 
@@ -154,12 +155,14 @@ app.add_middleware(
 @app.get("/health", response_model=HealthResponse, tags=["Monitoring"])
 async def health_check(
     rag = Depends(get_rag_engine_dep),
-    _=Depends(verify_api_token),
 ):
     """
     Vérifie l'état de tous les composants :
     PostgreSQL + pgvector, llama.cpp (service prof-ai-engineer-llama, Vulkan/RADV),
     GPU AMD BC-250 (embeddings).
+
+    Endpoint public (HEALTHCHECK Docker, pas de token). Dégradé si la DB OU
+    le service llama.cpp est indisponible.
     """
     # DB
     try:
@@ -175,21 +178,16 @@ async def health_check(
     except Exception as e:
         llama_status = f"unavailable: {e}"
 
-    # GPU AMD — torch n'est plus dans l'image (inférence hors conteneur, ADR-002).
+    # GPU AMD - torch n'est plus dans l'image (inférence hors conteneur, ADR-002).
     # Le GPU est sollicité par llama-server sur l'hôte, pas par ce processus.
     try:
         import torch
-    except ImportError:
-        gpu_status = "n/a — inférence hors conteneur (llama-server hôte)"
-    else:
-        if torch.cuda.is_available():
-            props = torch.cuda.get_device_properties(0)
-            gpu_status = f"ok — {props.name} | {props.total_memory // 1024**2} Mo GDDR6"
-        else:
-            gpu_status = "cpu-only (aucun GPU local)"
+        gpu_status = "ROCm/HIP actif" if torch.cuda.is_available() else "CPU fallback (pas de GPU)"
+    except Exception:
+        gpu_status = "non applicable (inférence sur l'hôte via llama-server)"
 
-    overall = "healthy" if db_status == "ok" else "degraded"
-
+    llama_ok = llama_status.startswith("ok")
+    overall = "healthy" if (db_status == "ok" and llama_ok) else "degraded"
     return HealthResponse(
         status=overall,
         version=settings.APP_VERSION,
@@ -421,18 +419,24 @@ async def chat(
     ]
     rag_used, context = _build_context(segments)
 
-    # Génération structurée : aucune réponse documentaire ne peut plus être
-    # produite en texte libre. En cas d'échec, on ne fabrique aucun payload :
-    # le Gate reçoit une sortie non parsable et tranche lui-même (C6).
-    try:
-        payload = await rag.generate_claims(query=request.query, context=context)
-    except Exception:
-        logger.warning("Génération structurée impossible — refus par défaut")
-        payload = None
-        brut: str | bytes | None = b""
+    # Court-circuit : sans contexte exploitable, aucun appel LLM.
+    # On fournit un refus explicite (declined) : le Gate tranche (C5/declined),
+    # jamais de génération sans preuve.
+    if not rag_used:
+        payload = LayaPayload(declined=True, claims=[])
+        brut: str | bytes | None = payload.model_dump_json()
     else:
-        brut = payload.model_dump_json()
-
+        # Génération structurée : aucune réponse documentaire ne peut plus être
+        # produite en texte libre. En cas d'échec, on ne fabrique aucun payload :
+        # le Gate reçoit une sortie non parsable et tranche lui-même (C6).
+        try:
+            payload = await rag.generate_claims(query=request.query, context=context)
+        except Exception:
+            logger.warning("Génération structurée impossible - refus par défaut")
+            payload = None
+            brut = b""
+        else:
+            brut = payload.model_dump_json()
     verdict = evaluate_raw(brut, segments)
     response_text = (
         verdict.answer_text

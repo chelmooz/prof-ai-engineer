@@ -68,6 +68,10 @@ class Settings(BaseSettings):
     )
     # Reranker via llama-server dédié (étape 4, ADR-006 §3)
     LLAMA_RERANKER_URL: str = "http://llama-host:8083"
+    # Reranker opt-in : False par défaut car le service :8083 n'est pas installé
+    # par install.sh (sauf --with-reranker) et RAGEngine ne doit pas dépendre
+    # d'un service absent. Activer uniquement quand le reranker est déployé.
+    RERANKER_ENABLED: bool = False
     # Modèle servi par llama-server — identique au MODEL_FILE du service
     # systemd (deploy/systemd/prof-ai-engineer-llama.service).
     LLAMA_MODEL: str = "Qwen2.5-7B-Instruct-Q6_K"

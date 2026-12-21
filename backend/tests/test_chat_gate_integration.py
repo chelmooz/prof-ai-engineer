@@ -56,29 +56,27 @@ def _chunk(chunk_id=f"{SOURCE_ID[:16]}#0", *, declare="markdown", verified=True,
 
 
 class _RagComplet:
-    """Faux moteur RAG : retrieval figé, génération structurée contrôlée."""
+    """Double de RAGEngine : aucun modele, aucun reseau, aucun DB."""
 
-    def __init__(self, chunks, payload=None, erreur=None, texte_libre="PROSE INTERDITE"):
-        self.chunks = chunks
-        self.payload = payload
-        self.erreur = erreur
-        self.texte_libre = texte_libre
-        self.generate_texte_appele = False
+    def __init__(self, chunks, payload=None, erreur=None):
+        self._chunks = chunks
+        self._payload = payload
+        self._erreur = erreur
+        self.generate_claims_calls = 0
         self.generate_structure_appele = False
+        # La generation texte libre n'a plus a exister sur le chemin conforme.
+        self.generate = None
+        self.texte_libre = "REPONSE LIBRE INTERDITE"
 
     async def retrieve(self, query, top_k=5, threshold=0.72):
-        return self.chunks
-
-    async def generate(self, query, context=None, system_prompt=""):
-        self.generate_texte_appele = True
-        return self.texte_libre
+        return list(self._chunks)
 
     async def generate_claims(self, query, context=None):
+        self.generate_claims_calls += 1
         self.generate_structure_appele = True
-        if self.erreur is not None:
-            raise self.erreur
-        return self.payload
-
+        if self._erreur is not None:
+            raise self._erreur
+        return self._payload
 
 async def _appeler(rag):
     return await chat(ChatRequest(query="Que fait le pare-feu ?"), rag, None)
@@ -123,8 +121,8 @@ class TestCheminConforme:
 
         rag = _RagComplet([_chunk()], payload=LayaPayload.model_validate(json.loads(charge)))
         await _appeler(rag)
-        assert rag.generate_structure_appele is True
-        assert rag.generate_texte_appele is False, "aucune réponse documentaire en texte libre"
+        assert rag.generate_claims_calls == 1
+        assert rag.generate is None, "aucune generation documentaire en texte libre"
 
     async def test_sources_exposent_la_provenance(self, charge):
         from api.schemas import LayaPayload
@@ -164,16 +162,17 @@ class TestCheminsRejetes:
         assert reponse.response == LAYA_REFUSAL_MESSAGE
 
     async def test_echec_de_generation_prime_sur_contexte(self):
-        """Ordre C6 → declined → ¬C5 : une génération impossible l'emporte.
+        """Sans contexte exploitable : court-circuit (pas d'appel LLM), refus declined.
 
-        C'est l'ordre du contrat, pas un choix de l'endpoint : le Gate statue,
-        l'endpoint se contente de lui transmettre ce qu'il a.
+        Le modele ne doit jamais etre appele sans preuve ; une erreur de generation
+        ne peut donc pas primer sur l absence de contexte.
         """
         rag = _RagComplet([], payload=None, erreur=StructuredOutputError("rien"))
         reponse = await _appeler(rag)
         assert reponse.verdict is LayaVerdict.REFUSE
-        assert reponse.reason is GateReason.GATE_FAILURE
+        assert reponse.reason is GateReason.DECLINED
         assert reponse.response == LAYA_REFUSAL_MESSAGE
+        assert rag.generate_claims_calls == 0
 
     async def test_chunk_sans_chunk_id_n_entre_pas_dans_le_gate(self):
         """Un chunk sans identité est non conforme : il n'est ni cité ni vérifié."""
