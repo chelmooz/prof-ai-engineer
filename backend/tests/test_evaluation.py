@@ -243,6 +243,17 @@ class TestSaveAutoEvaluation:
         assert "auto_score" in sqls
         assert "auto_criteria" in sqls
 
+    async def test_auto_criteria_reste_un_dict_pour_le_codec_jsonb(self):
+        """Le codec jsonb sérialise le dict : un json.dumps ici doublerait l'encodage."""
+        from api.database import save_auto_evaluation
+
+        conn = AsyncMock()
+        criteria = {"faithfulness": 0.8}
+        await save_auto_evaluation(conn, "conv-1", 0.8, criteria, "run-1")
+
+        arguments = conn.execute.call_args_list[0].args
+        assert arguments[3] is criteria
+
     async def test_save_feedback_does_not_overwrite_auto_score(self):
         from api.database import save_feedback
 

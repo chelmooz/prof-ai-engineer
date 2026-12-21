@@ -6,15 +6,17 @@
 
 ```
 backend/
-├── api/                    # modules Python (pas de sous-paquets)
+├── api/                    # modules Python
 │   ├── main.py             # point d'entrée FastAPI, 10 routes
-│   ├── rag_engine.py       # retrieval, embeddings, fusion RRF
+│   ├── rag_engine/         # facade, retriever (RRF), indexer, generator
+│   ├── llm_clients.py      # clients llama.cpp / Ollama
+│   ├── embedding_clients.py # embeddings, reranker, tokenizer
 │   ├── document_processor.py
 │   ├── document_format.py
 │   ├── database.py         # SQL brut via asyncpg
 │   ├── laya/gate.py        # Quality Gate C1–C6, pur, sans E/S
 │   └── laya/router.py      # planification du retrieval
-├── tests/                  # 16 fichiers
+├── tests/                  # unitaires, Ghost, Monkey, intégration PG
 ├── Dockerfile
 └── pyproject.toml          # ruff + pytest (asyncio_mode = "auto")
 ```
@@ -24,7 +26,7 @@ backend/
 | Tâche | Emplacement |
 |---|---|
 | Ajouter un format d'ingestion | `backend/api/document_processor.py` + `document_format.py` |
-| Étendre le retrieval | `backend/api/rag_engine.py` |
+| Étendre le retrieval | `backend/api/rag_engine/retriever.py` |
 | Modifier le contrat d'API | `backend/api/schemas.py` |
 | Toucher au verdict de qualité | `backend/api/laya/gate.py` — **le Gate reste pur** |
 | Ajouter un test | `backend/tests/` |

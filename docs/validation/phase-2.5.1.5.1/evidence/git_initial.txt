@@ -1,0 +1,62 @@
+ M .github/workflows/ci-backend.yml
+ M .gitignore
+ M README.md
+ M backend/AGENTS.md
+ M backend/Dockerfile
+ M backend/api/config.py
+ M backend/api/database.py
+ M backend/api/dependencies.py
+ M backend/api/document_processor.py
+ M backend/api/main.py
+ D backend/api/rag_engine.py
+ M backend/api/schemas.py
+ M backend/tests/conftest.py
+ M backend/tests/test_evaluation.py
+ M backend/tests/test_integration.py
+ M backend/tests/test_unit.py
+ M deploy/docker-compose.yml
+ M docs/architecture/prof-ai-engineer-architecture.svg
+ M docs/project/ROADMAP.md
+ M scripts/corpus/build_okf_corpus.py
+ M scripts/hardware/profile_bc250_cus.py
+?? backend/api/database_safety.py
+?? backend/api/document_components.py
+?? backend/api/embedding_clients.py
+?? backend/api/llm_clients.py
+?? backend/api/rag_engine/
+?? backend/scripts/
+?? backend/tests/test_db_safety.py
+?? backend/tests/test_monkey_ghost.py
+?? backend/tests/test_phase_2_5_1_5_ghost.py
+?? backend/tests/test_phase_2_5_1_5_monkey.py
+?? backend/tests/test_rag_facade_regressions.py
+?? docs/architecture/PHASE_2_3_CONTRACT_MATRIX.md
+?? docs/architecture/PHASE_2_3_FINAL_AUDIT.md
+?? docs/architecture/PHASE_2_3_REMAINING_RISKS.md
+?? docs/architecture/PHASE_2_3_TEST_REPORT.md
+?? docs/architecture/PHASE_2_5_1_1_FINAL_REPORT.md
+?? docs/architecture/PHASE_2_5_1_1_GHOST_TDD_MONKEY_REPORT.md
+?? docs/architecture/PHASE_2_5_1_1_INTEGRATION_EVIDENCE.md
+?? docs/architecture/PHASE_2_5_1_1_PREDEPLOYMENT_AUDIT.md
+?? docs/architecture/PHASE_2_5_1_1_TEST_REPORT.md
+?? docs/architecture/PHASE_2_5_1_2_DATABASE_ISOLATION_AUDIT.md
+?? docs/architecture/PHASE_2_5_1_2_FINAL_REPORT.md
+?? docs/architecture/PHASE_2_5_1_2_RAG_ROUND_TRIP_EVIDENCE.md
+?? docs/architecture/PHASE_2_5_1_2_SVG_AUDIT.md
+?? docs/architecture/PHASE_2_5_1_2_TEST_REPORT.md
+?? docs/architecture/PHASE_2_5_1_3_DATABASE_SAFETY_AUDIT.md
+?? docs/architecture/PHASE_2_5_1_3_DATABASE_SAFETY_TEST_REPORT.md
+?? docs/architecture/PHASE_2_5_1_3_FINAL_REPORT.md
+?? docs/architecture/PHASE_2_5_1_3_RAG_ROUND_TRIP_EVIDENCE.md
+?? docs/architecture/PHASE_2_5_1_3_TEST_RECONCILIATION.md
+?? docs/architecture/PHASE_2_5_1_4_CORRECTION_REPORT.md
+?? docs/architecture/PHASE_2_5_1_4_TEST_DATABASE_SETUP.md
+?? docs/architecture/PHASE_2_5_1_5_CORRECTION_REPORT.md
+?? docs/architecture/PHASE_2_5_1_5_GHOST_TDD_REPORT.md
+?? docs/architecture/PHASE_2_5_1_5_MONKEY_TEST_REPORT.md
+?? docs/architecture/PHASE_2_5_1_5_PENDING_VALIDATION.md
+?? docs/architecture/PHASE_2_5_1_5_TEST_REPORT.md
+?? docs/architecture/PHASE_2_5_1_FINAL_REPORT.md
+?? docs/architecture/PHASE_2_5_1_INDEXER_HARDENING.md
+?? docs/architecture/PHASE_2_5_1_INTEGRATION_EVIDENCE.md
+?? docs/architecture/PHASE_2_5_1_TEST_REPORT.md

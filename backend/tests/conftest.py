@@ -79,11 +79,18 @@ def mock_asyncpg_pool(monkeypatch):
     mock_conn = AsyncMock()
     mock_pool.acquire.return_value.__aenter__.return_value = mock_conn
     mock_pool.close = AsyncMock()
+    mock_conn.transaction = MagicMock(return_value=AsyncMock())
 
     async def mock_get_db():
         return mock_pool
 
-    monkeypatch.setattr("api.database.get_db", mock_get_db)
+    try:
+        from api import database as database_module
+    except ImportError:
+        # Les tests purs (ex. validation URL) restent exécutables sans asyncpg.
+        yield mock_pool, mock_conn
+        return
+    monkeypatch.setattr(database_module, "get_db", mock_get_db)
     # rag_engine imports get_db locally in initialize(), so patch database.get_db is enough
     yield mock_pool, mock_conn
 
@@ -103,7 +110,10 @@ def isoler_taches_arriere_plan():
     résultat. C'est de l'hygiène de test, pas un masquage de défaut produit.
     """
     yield
-    from api import main
+    try:
+        from api import main
+    except ImportError:
+        return
 
     for tache in list(getattr(main, "_bg_tasks", ())):
         tache.cancel()
@@ -134,5 +144,7 @@ def mock_rag_engine(mock_embedding_engine):
     mock.reset_collection = AsyncMock()
     mock.check_llama_health = AsyncMock()
     mock.check_db_health = AsyncMock()
+    mock.check_embeddings_health = AsyncMock(return_value=True)
+    mock.check_reranker_health = AsyncMock(return_value=None)
     mock.close = AsyncMock()
     return mock

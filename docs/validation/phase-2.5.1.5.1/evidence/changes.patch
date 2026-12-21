@@ -1,0 +1,740 @@
+diff -ru a/README.md b/README.md
+--- a/README.md	2026-12-21 21:57:38.486414495 +0100
++++ b/README.md	2026-12-21 21:57:38.488262925 +0100
+@@ -147,6 +147,28 @@
+ de bord retirés), `top_k` ∈ [1, 50], `threshold` ∈ [0, 1], `session_id` ≤ 255,
+ `conversation_id` au format UUID.
+ 
++### Contrat d'erreur (ingestion et génération)
++
++Un échec technique n'est jamais rendu comme une réponse ni comme un succès.
++`detail` vaut `{"code": …, "message": …}`.
++
++| Route | Situation | HTTP | `code` |
++|---|---|---|---|
++| `/chat` | délai de génération dépassé | 504 | `generation_timeout` |
++| `/chat` | LLM injoignable, interrompu ou 5xx | 503 | `generation_unavailable` |
++| `/chat` | réponse vide, illisible, autre échec | 502 | `generation_failed` |
++| `/documents/upload` | aucun contenu indexable | 422 | `no_indexable_content` |
++| `/documents/upload` | extraction en échec | 422 | `extraction_failed` |
++| `/documents/upload` | audio illisible | 422 | `invalid_audio` |
++| `/documents/upload` | Whisper, modèle ou ffmpeg absent | 503 | `transcription_unavailable` |
++| `/documents/upload` | transcription en échec | 500 | `transcription_failed` |
++
++Un modèle qui répond **hors du schéma** reste un refus du Quality Gate (200, C6),
++de même qu'un refus explicite (`declined`). Un upload en échec ne laisse aucun
++fichier. `Indexer.index_chunks` refuse une liste vide ou un chunk sans contenu et
++ne touche pas à l'index existant ; la suppression passe par
++`DELETE /documents/{file_id}`.
++
+ ---
+ 
+ ## Structure du dépôt
+diff -ru a/backend/api/document_components.py b/backend/api/document_components.py
+--- a/backend/api/document_components.py	2026-12-21 21:57:38.524922211 +0100
++++ b/backend/api/document_components.py	2026-12-21 21:57:38.527042978 +0100
+@@ -9,6 +9,13 @@
+ import logging
+ import os
+ 
++from .protocols import (
++    ExtractionError,
++    InvalidAudioError,
++    TranscriptionError,
++    TranscriptionUnavailableError,
++)
++
+ logger = logging.getLogger(__name__)
+ 
+ 
+@@ -32,6 +39,7 @@
+                         text_parts.append(t)
+         except Exception as e:
+             logger.error(f"Extraction PDF : {e}")
++            raise ExtractionError(f"extraction PDF impossible : {type(e).__name__}") from e
+         return "\n\n".join(text_parts)
+ 
+ 
+@@ -48,7 +56,7 @@
+                 return f.read()
+         except Exception as e:
+             logger.error(f"Extraction texte : {e}")
+-            return ""
++            raise ExtractionError(f"extraction texte impossible : {type(e).__name__}") from e
+ 
+ 
+ class DocxExtractor:
+@@ -65,7 +73,7 @@
+             return "\n\n".join(p.text for p in doc.paragraphs if p.text.strip())
+         except Exception as e:
+             logger.error(f"Extraction DOCX : {e}")
+-            return ""
++            raise ExtractionError(f"extraction DOCX impossible : {type(e).__name__}") from e
+ 
+ 
+ class PptxExtractor:
+@@ -87,7 +95,7 @@
+             return "\n\n".join(parts)
+         except Exception as e:
+             logger.error(f"Extraction PPTX : {e}")
+-            return ""
++            raise ExtractionError(f"extraction PPTX impossible : {type(e).__name__}") from e
+ 
+ 
+ class XlsxExtractor:
+@@ -111,7 +119,7 @@
+             return "\n".join(rows)
+         except Exception as e:
+             logger.error(f"Extraction XLSX : {e}")
+-            return ""
++            raise ExtractionError(f"extraction XLSX impossible : {type(e).__name__}") from e
+ 
+ 
+ class DefaultChunker:
+@@ -203,27 +211,40 @@
+         return self._model
+ 
+     def transcribe(self, file_path: str) -> str:
++        """Rend le texte transcrit, éventuellement vide ; tout échec lève.
++
++        Raises:
++            TranscriptionUnavailableError: Whisper, modèle local ou ffmpeg absent.
++            InvalidAudioError: fichier non décodable.
++            TranscriptionError: le modèle a échoué ou rendu un résultat invalide.
++        """
+         try:
+             model = self._get_model()
+-            fp16 = (self._device == "cuda")
+-            import logging
+-            logging.getLogger(__name__).info(f"Transcription {file_path} (fp16={fp16})...")
+-            result = model.transcribe(file_path, language="fr", fp16=fp16)
+-            text = result.get("text", "")
+-            import logging
+-            logging.getLogger(__name__).info(f"Transcription terminée ({len(text)} chars)")
+-            return text
+-        except ImportError:
+-            import logging
+-            logging.getLogger(__name__).warning("Whisper non installé — transcription ignorée")
+-            return "[Transcription non disponible — installer openai-whisper]"
++            import whisper
+         except Exception as e:
+-            import logging
+-            logging.getLogger(__name__).error(f"Transcription : {e}")
+-            return ""
+-        finally:
+-            import logging
+-            logging.getLogger(__name__).info("Transcription terminée")
++            logger.error(f"Transcription indisponible : {type(e).__name__}: {e}")
++            raise TranscriptionUnavailableError("Whisper ou son modèle local indisponible") from e
++
++        try:
++            audio = whisper.load_audio(file_path)
++        except FileNotFoundError as e:  # ffmpeg introuvable
++            raise TranscriptionUnavailableError("ffmpeg indisponible") from e
++        except Exception as e:
++            logger.error(f"Audio illisible : {e}")
++            raise InvalidAudioError("fichier audio illisible ou non exploitable") from e
++
++        fp16 = self._device == "cuda"
++        logger.info(f"Transcription {file_path} (fp16={fp16})...")
++        try:
++            result = model.transcribe(audio, language="fr", fp16=fp16)
++            text = result["text"]
++        except Exception as e:
++            logger.error(f"Transcription : {type(e).__name__}: {e}")
++            raise TranscriptionError("la transcription a échoué") from e
++        if not isinstance(text, str):
++            raise TranscriptionError("résultat de transcription invalide")
++        logger.info(f"Transcription terminée ({len(text)} chars)")
++        return text
+ 
+     def unload(self) -> None:
+         if self._model is not None:
+diff -ru a/backend/api/document_processor.py b/backend/api/document_processor.py
+--- a/backend/api/document_processor.py	2026-12-21 21:57:38.534517332 +0100
++++ b/backend/api/document_processor.py	2026-12-21 21:57:38.536683033 +0100
+@@ -23,7 +23,13 @@
+     read_frontmatter,
+     verify,
+ )
+-from .protocols import Chunker, DocumentExtractor, Transcriber
++from .protocols import (
++    Chunker,
++    DocumentExtractor,
++    NoIndexableContentError,
++    Transcriber,
++    has_indexable_content,
++)
+ 
+ settings = get_settings()
+ 
+@@ -133,7 +139,7 @@
+         Lire le fichier entier d'un coup peut saturer les 16 Go si plusieurs
+         uploads sont simultanés. 8 Mo = bon compromis débit / pression mémoire.
+         """
+-        ext = Path(file.filename).suffix.lower()
++        ext = Path(file.filename or "").suffix.lower()
+         if ext not in self.SUPPORTED_FORMATS:
+             raise ValueError(f"Extension non autorisée : {ext}")
+ 
+@@ -141,7 +147,9 @@
+         file_path = self.upload_dir / f"{file_id}{ext}"
+         try:
+             ecrits = await self._write_bounded(file, file_path)
+-        except Exception:
++        except FileExistsError:
++            raise  # fichier d'une autre opération : ne pas y toucher
++        except BaseException:  # y compris l'annulation de la requête
+             file_path.unlink(missing_ok=True)
+             raise
+ 
+@@ -152,7 +160,7 @@
+         """Écrit le flux par blocs de 8 Mo et rend le nombre d'octets écrits."""
+         chunk_size = 8 * 1024 * 1024  # 8 Mo
+         total = 0
+-        with open(file_path, "wb") as f:
++        with open(file_path, "xb") as f:  # création exclusive
+             while True:
+                 data = await file.read(chunk_size)
+                 if not data:
+@@ -260,7 +268,7 @@
+         """
+         Découpe le texte via le Chunker injecté.
+         """
+-        if not text.strip():
++        if not has_indexable_content(text):
+             return []
+ 
+         if self._chunker:
+@@ -325,12 +333,14 @@
+             async with semaphore:
+                 try:
+                     chunks = await self.process_document(str(file_path), file_path.name)
+-                    await rag_engine.index_chunks(
++                    ecrits = await rag_engine.index_chunks(
+                         chunks, _file_id_for(file_path), file_path.name
+                     )
++                    if not ecrits:
++                        raise NoIndexableContentError("aucun chunk écrit")
+                     stats["processed"] += 1
+-                    stats["total_chunks"] += len(chunks)
+-                    logger.info(f"✅ {file_path.name} : {len(chunks)} chunks indexés")
++                    stats["total_chunks"] += ecrits
++                    logger.info(f"✅ {file_path.name} : {ecrits} chunks indexés")
+                 except Exception as e:
+                     stats["failed"] += 1
+                     logger.error(f"❌ {file_path.name} : {e}")
+diff -ru a/backend/api/llm_clients.py b/backend/api/llm_clients.py
+--- a/backend/api/llm_clients.py	2026-12-21 21:57:38.505450387 +0100
++++ b/backend/api/llm_clients.py	2026-12-21 21:57:38.507403313 +0100
+@@ -8,7 +8,40 @@
+ 
+ from __future__ import annotations
+ 
+-from .protocols import StructuredOutputError
++from .protocols import (
++    GenerationError,
++    GenerationTimeoutError,
++    GenerationUnavailableError,
++    InvalidGenerationResponseError,
++)
++
++
++def _generation_error(exc: Exception) -> GenerationError:
++    """Traduit une panne fournisseur en erreur typée (cause chaînée par l'appelant)."""
++    import httpx
++
++    detail = f"fournisseur LLM en échec : {type(exc).__name__}: {exc}"
++    if isinstance(exc, (httpx.TimeoutException, TimeoutError)):
++        return GenerationTimeoutError(detail)
++    if isinstance(exc, httpx.HTTPStatusError):
++        status = exc.response.status_code
++        if status in (408, 504):
++            return GenerationTimeoutError(detail)
++        if status >= 500:
++            return GenerationUnavailableError(detail)
++        return InvalidGenerationResponseError(detail)
++    if isinstance(exc, (httpx.TransportError, ConnectionError)):
++        return GenerationUnavailableError(detail)
++    if isinstance(exc, (ValueError, KeyError, IndexError, TypeError, AttributeError)):
++        return InvalidGenerationResponseError(detail)
++    return GenerationError(detail)
++
++
++def _require_text(content: object) -> str:
++    """Une réponse vide ou non textuelle n'est pas une génération réussie."""
++    if not isinstance(content, str) or not content.strip():
++        raise InvalidGenerationResponseError("réponse du fournisseur vide ou non textuelle")
++    return content
+ 
+ 
+ class LlamaCppClient:
+@@ -35,9 +68,10 @@
+                 },
+             )
+             response.raise_for_status()
+-            return response.json()["choices"][0]["message"]["content"]
+-        except Exception as e:
+-            return f"Erreur lors de la génération : {e}"
++            content = response.json()["choices"][0]["message"]["content"]
++        except Exception as exc:
++            raise _generation_error(exc) from exc
++        return _require_text(content)
+ 
+     async def generate_structured(
+         self,
+@@ -78,9 +112,10 @@
+                 timeout=timeout or 180.0,
+             )
+             resp.raise_for_status()
+-            return resp.json()["choices"][0]["message"]["content"]
++            content = resp.json()["choices"][0]["message"]["content"]
+         except Exception as exc:
+-            raise StructuredOutputError(f"fournisseur structuré en échec : {exc}") from exc
++            raise _generation_error(exc) from exc
++        return _require_text(content)
+ 
+     async def check_health(self) -> bool:
+         try:
+@@ -117,9 +152,10 @@
+                 },
+             )
+             response.raise_for_status()
+-            return response.json().get("response", "Erreur : réponse Ollama vide")
+-        except Exception as e:
+-            return f"Erreur lors de la génération : {e}"
++            content = response.json().get("response")
++        except Exception as exc:
++            raise _generation_error(exc) from exc
++        return _require_text(content)
+ 
+     async def generate_structured(
+         self,
+@@ -146,9 +182,10 @@
+                 timeout=timeout or 180.0,
+             )
+             resp.raise_for_status()
+-            return resp.json().get("response", "")
++            content = resp.json().get("response")
+         except Exception as exc:
+-            raise StructuredOutputError(f"fournisseur structuré en échec : {exc}") from exc
++            raise _generation_error(exc) from exc
++        return _require_text(content)
+ 
+     async def check_health(self) -> bool:
+         try:
+diff -ru a/backend/api/main.py b/backend/api/main.py
+--- a/backend/api/main.py	2026-12-21 21:57:38.515137001 +0100
++++ b/backend/api/main.py	2026-12-21 21:57:38.517118659 +0100
+@@ -33,6 +33,18 @@
+ from .evaluation import build_issues, run_evaluation
+ from .http_limits import PlafondCorpsMiddleware
+ from .laya.gate import evaluate_raw
++from .protocols import (
++    ExtractionError,
++    GenerationError,
++    GenerationTimeoutError,
++    GenerationUnavailableError,
++    IngestionError,
++    InvalidAudioError,
++    NoIndexableContentError,
++    StructuredOutputError,
++    TranscriptionError,
++    TranscriptionUnavailableError,
++)
+ from .rag_engine import Retriever
+ from .schemas import (
+     LAYA_REFUSAL_MESSAGE,
+@@ -305,20 +317,38 @@
+ async def _generate_laya_raw(query: str, context: str | None, rag, rag_used: bool) -> str | bytes:
+     """Produit l'entrée brute du Gate : un refus explicite ou une génération.
+ 
+-    Sans contexte exploitable, aucun appel LLM. En cas d'échec de génération,
+-    on ne fabrique aucun payload : le Gate tranche lui-même sur une sortie
+-    non parsable (C6).
++    Sans contexte exploitable, aucun appel LLM. Sortie du modèle hors contrat :
++    aucun payload fabriqué, le Gate tranche (C6). Panne technique (délai,
++    indisponibilité, réponse vide) : `GenerationError`, jamais un refus en 200.
+     """
+     if not rag_used:
+         return LayaPayload(declined=True, claims=[]).model_dump_json()
+     try:
+         payload = await rag.generate_claims(query=query, context=context)
+-    except Exception:
+-        logger.warning("Génération structurée impossible - refus par défaut")
++    except GenerationError:
++        raise
++    except StructuredOutputError:
++        logger.warning("Sortie du modèle hors contrat - refus par le Gate")
+         return b""
++    except TimeoutError as exc:
++        raise GenerationTimeoutError(str(exc)) from exc
++    except Exception as exc:
++        raise GenerationError(f"{type(exc).__name__}: {exc}") from exc
+     return payload.model_dump_json()
+ 
+ 
++def _generation_http_error(exc: GenerationError) -> HTTPException:
++    """Réponse d'erreur sans détail interne ; la cause part dans les journaux."""
++    logger.error(f"Génération en échec : {type(exc).__name__}: {exc}")
++    if isinstance(exc, GenerationTimeoutError):
++        status, code, message = 504, "generation_timeout", "La génération a expiré."
++    elif isinstance(exc, GenerationUnavailableError):
++        status, code, message = 503, "generation_unavailable", "Service LLM indisponible."
++    else:
++        status, code, message = 502, "generation_failed", "La génération a échoué."
++    return HTTPException(status_code=status, detail={"code": code, "message": message})
++
++
+ def _response_text(verdict: LayaResult) -> str:
+     """N'affiche le texte du modèle que si le Gate autorise la réponse."""
+     if verdict.verdict is LayaVerdict.ANSWER and verdict.answer_text:
+@@ -514,7 +544,10 @@
+     )
+     segments = _to_laya_segments(chunks)
+     rag_used, context = _build_context(segments)
+-    brut = await _generate_laya_raw(request.query, context, rag, rag_used)
++    try:
++        brut = await _generate_laya_raw(request.query, context, rag, rag_used)
++    except GenerationError as exc:
++        raise _generation_http_error(exc) from exc
+     verdict = evaluate_raw(brut, segments)
+     response_text = _response_text(verdict)
+     elapsed_ms = int((time.monotonic() - t_start) * 1000)
+@@ -617,6 +650,29 @@
+ # DOCUMENTS
+ # ═══════════════════════════════════════════════════════════════════════════════
+ 
++# Du plus spécifique au plus général : la première classe correspondante gagne.
++_INGESTION_STATUS: tuple[tuple[type[IngestionError], int], ...] = (
++    (TranscriptionUnavailableError, 503),
++    (InvalidAudioError, 422),
++    (TranscriptionError, 500),
++    (ExtractionError, 422),
++    (NoIndexableContentError, 422),
++)
++
++
++def _ingestion_http_error(exc: IngestionError) -> HTTPException:
++    status = next((s for cls, s in _INGESTION_STATUS if isinstance(exc, cls)), 500)
++    return HTTPException(status_code=status, detail={"code": exc.code, "message": str(exc)})
++
++
++def _discard_upload(file_path: str) -> None:
++    """Supprime le fichier créé par l'opération en cours, sans masquer son échec."""
++    try:
++        Path(file_path).unlink(missing_ok=True)
++    except OSError as exc:
++        logger.error(f"Fichier orphelin non supprimé : {file_path} ({exc})")
++
++
+ @app.post("/documents/upload", tags=["Documents"])
+ async def upload_document(
+     file: UploadFile = File(...),
+@@ -637,18 +693,31 @@
+     except ValueError as e:
+         raise HTTPException(status_code=400, detail=str(e)) from e
+ 
++    # Le fichier n'est conservé que si l'indexation aboutit : le `finally`
++    # couvre aussi l'annulation de la requête.
++    indexed = False
+     try:
+         chunks = await proc.process_document(file_path, file.filename)
+-        await rag.index_chunks(chunks, file_id, file.filename)
+-
++        if not chunks:
++            raise NoIndexableContentError(f"aucun contenu indexable dans « {file.filename} »")
++        written = await rag.index_chunks(chunks, file_id, file.filename)
++        if not written:
++            raise NoIndexableContentError("aucun chunk écrit en base")
++        indexed = True
++    except IngestionError as e:
++        logger.warning(f"Ingestion refusée {file.filename} : {e.code} : {e}")
++        raise _ingestion_http_error(e) from e
+     except Exception as e:
+         logger.error(f"❌ Erreur indexation {file.filename} : {e}")
+         raise HTTPException(status_code=500, detail=f"Erreur d'indexation : {e}") from e
++    finally:
++        if not indexed:
++            _discard_upload(file_path)
+ 
+     return {
+         "file_id": file_id,
+         "filename": file.filename,
+-        "chunks_created": len(chunks),
++        "chunks_created": written,
+         "status": "indexed",
+     }
+ 
+diff -ru a/backend/api/protocols.py b/backend/api/protocols.py
+--- a/backend/api/protocols.py	2026-12-21 21:57:38.495896030 +0100
++++ b/backend/api/protocols.py	2026-12-21 21:57:38.497682510 +0100
+@@ -2,6 +2,7 @@
+ Protocols (Interfaces) for Prof IA Engineer v6.0 — Dependency Inversion.
+ Defines contracts without implementation details.
+ """
++import unicodedata
+ from typing import Protocol
+ 
+ from numpy.typing import NDArray
+@@ -133,3 +134,70 @@
+     réparée ni devinée. C'est au caller de décider ce qu'en faire — le câblage
+     du Quality Gate est une décision distincte.
+     """
++
++
++# ── Contrat d'erreur de génération ──────────────────────────────────────────
++#
++# `StructuredOutputError` (nue) : le modèle a répondu, mais hors contrat — le
++# Quality Gate tranche (refus, C6). Ses sous-classes `GenerationError` sont des
++# pannes TECHNIQUES : elles ne deviennent jamais une réponse, `/chat` rend 5xx.
++
++
++class GenerationError(StructuredOutputError):
++    """La génération a échoué : aucune réponse n'existe."""
++
++
++class GenerationTimeoutError(GenerationError):
++    """Le fournisseur n'a pas répondu dans le délai."""
++
++
++class GenerationUnavailableError(GenerationError):
++    """Le service est injoignable, s'est interrompu ou répond 5xx."""
++
++
++class InvalidGenerationResponseError(GenerationError):
++    """Réponse vide, enveloppe illisible ou requête refusée par le fournisseur."""
++
++
++# ── Contrat d'erreur d'ingestion ────────────────────────────────────────────
++
++
++class IngestionError(Exception):
++    """Ingestion impossible ; `code` est l'identifiant stable rendu par l'API."""
++
++    code = "ingestion_failed"
++
++
++class NoIndexableContentError(IngestionError, ValueError):
++    """Le traitement a réussi mais n'a produit aucun contenu indexable."""
++
++    code = "no_indexable_content"
++
++
++class ExtractionError(IngestionError, RuntimeError):
++    """L'extraction a échoué : on ignore ce que contient le document."""
++
++    code = "extraction_failed"
++
++
++class TranscriptionError(ExtractionError):
++    """La transcription a échoué."""
++
++    code = "transcription_failed"
++
++
++class TranscriptionUnavailableError(TranscriptionError):
++    """Whisper, son modèle local ou ffmpeg est absent ou inutilisable."""
++
++    code = "transcription_unavailable"
++
++
++class InvalidAudioError(TranscriptionError):
++    """Le fichier ne peut pas être décodé en audio."""
++
++    code = "invalid_audio"
++
++
++def has_indexable_content(text: str) -> bool:
++    """Faux si le texte n'est fait que de blancs, contrôles ou formats (BOM…)."""
++    return any(unicodedata.category(c)[0] not in "ZC" for c in text)
+diff -ru a/backend/api/rag_engine/generator.py b/backend/api/rag_engine/generator.py
+--- a/backend/api/rag_engine/generator.py	2026-12-21 21:57:38.544143785 +0100
++++ b/backend/api/rag_engine/generator.py	2026-12-21 21:57:38.546146184 +0100
+@@ -8,7 +8,13 @@
+ from __future__ import annotations
+ 
+ from ..config import get_settings
+-from ..protocols import LLMClient, StructuredOutputError
++from ..protocols import (
++    GenerationError,
++    GenerationTimeoutError,
++    InvalidGenerationResponseError,
++    LLMClient,
++    StructuredOutputError,
++)
+ from ..schemas import STRUCTURED_OUTPUT_SCHEMA, LayaClaim, LayaPayload
+ 
+ __all__ = ["Generator"]
+@@ -92,10 +98,20 @@
+         context: str | None = None,
+         system_prompt: str = "",
+     ) -> str:
+-        """Générer une réponse via le client LLM injecté."""
++        """Générer une réponse via le client LLM injecté.
++
++        Rend un texte non vide ou lève `GenerationError` : jamais de message
++        d'erreur ni de chaîne vide à la place d'une réponse.
++        """
+         safe_system = self._build_system_prompt(system_prompt)
+         full_prompt = self._build_full_prompt(query, context)
+-        return await self.llm_client.generate(full_prompt, safe_system)
++        try:
++            reponse = await self.llm_client.generate(full_prompt, safe_system)
++        except TimeoutError as exc:
++            raise GenerationTimeoutError(f"génération expirée : {exc}") from exc
++        if not isinstance(reponse, str) or not reponse.strip():
++            raise InvalidGenerationResponseError("réponse vide ou non textuelle")
++        return reponse
+ 
+     async def generate_claims(
+         self,
+@@ -121,10 +137,10 @@
+             )
+         except StructuredOutputError:
+             raise
++        except TimeoutError as exc:
++            raise GenerationTimeoutError(f"génération expirée : {exc}") from exc
+         except Exception as exc:
+-            raise StructuredOutputError(
+-                f"génération structurée échouée : {exc}"
+-            ) from exc
++            raise GenerationError(f"génération structurée échouée : {exc}") from exc
+ 
+         # validate via evaluate_raw pour C6
+         from . import evaluate_raw
+@@ -140,15 +156,12 @@
+             chunk_id = item.get("chunk_id", "")
+             text = item.get("text", "")
+             quote = item.get("quote")
+-            claims.append(
+-                LayaClaim(
+-                    text=text,
+-                    chunk_id=chunk_id,
+-                    quote=quote,
+-                )
+-            )
++            try:
++                claims.append(LayaClaim(text=text, chunk_id=chunk_id, quote=quote))
++            except ValueError as exc:  # pydantic.ValidationError en hérite
++                raise StructuredOutputError(f"claim non conforme : {exc}") from exc
+ 
+-        return LayaPayload(
+-            declined=data.get("declined", False),
+-            claims=claims,
+-        )
++        try:
++            return LayaPayload(declined=data.get("declined", False), claims=claims)
++        except ValueError as exc:
++            raise StructuredOutputError(f"payload non conforme : {exc}") from exc
+diff -ru a/backend/api/rag_engine/indexer.py b/backend/api/rag_engine/indexer.py
+--- a/backend/api/rag_engine/indexer.py	2026-12-21 21:57:38.552039368 +0100
++++ b/backend/api/rag_engine/indexer.py	2026-12-21 21:57:38.553664928 +0100
+@@ -13,7 +13,7 @@
+ import numpy as np
+ from loguru import logger
+ 
+-from ..protocols import EmbeddingProvider
++from ..protocols import EmbeddingProvider, NoIndexableContentError, has_indexable_content
+ 
+ __all__ = ["Indexer", "_validate_embeddings", "_build_index_records"]
+ 
+@@ -125,19 +125,26 @@
+ 
+         Réindexer un ``file_id`` REMPLACE son contenu, dans une transaction :
+         tout ou rien. Un verrou consultatif sérialise les écritures concurrentes
+-        d'un même fichier. Une liste vide ne modifie rien.
++        d'un même fichier.
++
++        Une liste vide, ou un chunk sans contenu, est REFUSÉE avant tout accès à
++        la base : ce n'est ni un succès ni une demande de suppression. L'ancien
++        index reste intact. Supprimer un document est une opération distincte
++        (``DELETE /documents/{file_id}``).
+ 
+         Returns:
+-            Nombre de chunks écrits.
++            Nombre de chunks écrits (toujours >= 1).
++
++        Raises:
++            NoIndexableContentError: rien d'indexable dans ``chunks``.
+         """
+         if self._pool is None:
+             raise RuntimeError(
+                 "Indexer._pool non initialisé : appeler attach_pool() avant "
+                 "index_chunks() (initialisé via RAGEngine.initialize() → get_db())"
+             )
+-        if not chunks:
+-            logger.warning("⚠️  Aucun chunk à indexer")
+-            return 0
++        if not chunks or not all(has_indexable_content(c["text"]) for c in chunks):
++            raise NoIndexableContentError(f"aucun contenu indexable dans « {filename} »")
+ 
+         texts = [c["text"] for c in chunks]
+         logger.info(f"🔢 Encodage batch : {len(texts)} chunks pour « {filename} »...")
+diff -ru a/backend/tests/test_durcissement.py b/backend/tests/test_durcissement.py
+--- a/backend/tests/test_durcissement.py	2026-12-21 21:57:38.569730068 +0100
++++ b/backend/tests/test_durcissement.py	2026-12-21 21:57:38.571499819 +0100
+@@ -324,12 +324,12 @@
+         return await self._reel.save_file(file, file_id)
+ 
+     async def process_document(self, chemin: str, nom: str) -> list:
+-        return []
++        return [{"text": "contenu", "metadata": {}}]
+ 
+ 
+ class _FauxRag:
+-    async def index_chunks(self, chunks, file_id, filename) -> None:
+-        return None
++    async def index_chunks(self, chunks, file_id, filename) -> int:
++        return len(chunks)
+ 
+ 
+ def _entete_auth() -> dict[str, str]:
+diff -ru a/backend/tests/test_llama_client.py b/backend/tests/test_llama_client.py
+--- a/backend/tests/test_llama_client.py	2026-12-21 21:57:38.560763442 +0100
++++ b/backend/tests/test_llama_client.py	2026-12-21 21:57:38.562548003 +0100
+@@ -17,7 +17,7 @@
+ 
+ import pytest
+ 
+-from api.protocols import StructuredOutputError
++from api.protocols import GenerationError, StructuredOutputError
+ from api.rag_engine import Generator
+ from api.schemas import STRUCTURED_OUTPUT_SCHEMA, LayaPayload
+ 
+@@ -93,14 +93,13 @@
+         assert messages[1]["content"] == "Explique les réseaux"
+         assert capture["json"]["stream"] is False
+ 
+-    async def test_echec_generation_rend_message_derreur(self):
+-        """Un serveur muet rend une erreur lisible, pas une exception (parité Ollama)."""
++    async def test_echec_generation_leve_une_erreur_typee(self):
++        """P1-01 : une panne n'est jamais rendue comme du texte de réponse."""
+         capture: dict = {}
+         client = _client_llama(capture, echec=True)
+ 
+-        texte = await client.generate(prompt="q", system="s")
+-
+-        assert texte.startswith("Erreur lors de la génération")
++        with pytest.raises(GenerationError):
++            await client.generate(prompt="q", system="s")
+ 
+ 
+ # ── generate_structured : sortie contrainte par schéma (D1) ──────────────────
+diff -ru a/backend/tests/test_phase_2_5_1_5_ghost.py b/backend/tests/test_phase_2_5_1_5_ghost.py
+--- a/backend/tests/test_phase_2_5_1_5_ghost.py	2026-12-21 21:57:38.578736006 +0100
++++ b/backend/tests/test_phase_2_5_1_5_ghost.py	2026-12-21 21:57:38.580655853 +0100
+@@ -208,10 +208,12 @@
+     import sys
+ 
+     from api.document_components import WhisperTranscriber
++    from api.protocols import TranscriptionUnavailableError
+ 
+     whisper = MagicMock()
+     monkeypatch.setitem(sys.modules, "whisper", whisper)
+     monkeypatch.setitem(sys.modules, "torch", MagicMock())
+     monkeypatch.delenv("WHISPER_MODEL_PATH", raising=False)
+-    assert WhisperTranscriber().transcribe("a.mp3") == ""
++    with pytest.raises(TranscriptionUnavailableError):
++        WhisperTranscriber().transcribe("a.mp3")
+     whisper.load_model.assert_not_called()

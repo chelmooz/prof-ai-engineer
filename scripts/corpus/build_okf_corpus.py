@@ -26,9 +26,7 @@ un simple --copy-raw chemin/vers/livre.pdf le recopie.
 from __future__ import annotations
 
 import argparse
-import json
 import re
-import sys
 import unicodedata
 from pathlib import Path
 
@@ -47,7 +45,7 @@ def slugify(text: str) -> str:
 
 
 def page_lines(page) -> list[str]:
-    return [l.strip() for l in page.get_text("text").splitlines()]
+    return [ligne.strip() for ligne in page.get_text("text").splitlines()]
 
 
 def detect_toc_titles(doc, max_page: int = 15) -> dict[int, str]:

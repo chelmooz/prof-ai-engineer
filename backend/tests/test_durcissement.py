@@ -324,12 +324,12 @@ class _FauxProcesseur:
         return await self._reel.save_file(file, file_id)
 
     async def process_document(self, chemin: str, nom: str) -> list:
-        return []
+        return [{"text": "contenu", "metadata": {}}]
 
 
 class _FauxRag:
-    async def index_chunks(self, chunks, file_id, filename) -> None:
-        return None
+    async def index_chunks(self, chunks, file_id, filename) -> int:
+        return len(chunks)
 
 
 def _entete_auth() -> dict[str, str]:

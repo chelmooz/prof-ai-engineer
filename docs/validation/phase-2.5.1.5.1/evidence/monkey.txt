@@ -1,0 +1,36 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+rootdir: /home/claude/work/prof-ai-engineer/backend
+configfile: pyproject.toml
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 20 items
+
+tests/test_p1_contrats_monkey.py::test_enveloppes_aleatoires_texte_utile_ou_erreur_typee[LlamaCppClient] PASSED [  5%]
+tests/test_p1_contrats_monkey.py::test_enveloppes_aleatoires_texte_utile_ou_erreur_typee[OllamaLLMClient] PASSED [ 10%]
+tests/test_p1_contrats_monkey.py::test_statuts_http_tous_typés[400] PASSED [ 15%]
+tests/test_p1_contrats_monkey.py::test_statuts_http_tous_typés[401] PASSED [ 20%]
+tests/test_p1_contrats_monkey.py::test_statuts_http_tous_typés[404] PASSED [ 25%]
+tests/test_p1_contrats_monkey.py::test_statuts_http_tous_typés[408] PASSED [ 30%]
+tests/test_p1_contrats_monkey.py::test_statuts_http_tous_typés[429] PASSED [ 35%]
+tests/test_p1_contrats_monkey.py::test_statuts_http_tous_typés[500] PASSED [ 40%]
+tests/test_p1_contrats_monkey.py::test_statuts_http_tous_typés[502] PASSED [ 45%]
+tests/test_p1_contrats_monkey.py::test_statuts_http_tous_typés[503] PASSED [ 50%]
+tests/test_p1_contrats_monkey.py::test_statuts_http_tous_typés[504] PASSED [ 55%]
+tests/test_p1_contrats_monkey.py::test_erreurs_repetees_puis_retour_du_service PASSED [ 60%]
+tests/test_p1_contrats_monkey.py::test_annulation_non_convertie_en_erreur PASSED [ 65%]
+tests/test_p1_contrats_monkey.py::test_uploads_aleatoires_invariant_fichiers_et_index PASSED [ 70%]
+tests/test_p1_contrats_monkey.py::test_uploads_concurrents_de_meme_nom PASSED [ 75%]
+tests/test_p1_contrats_monkey.py::test_fichier_volumineux_sous_et_au_dessus_du_plafond PASSED [ 80%]
+tests/test_p1_contrats_monkey.py::test_contenu_indexable_coherent_avec_les_blancs PASSED [ 85%]
+tests/test_p1_contrats_monkey.py::test_resultats_de_transcription_aleatoires PASSED [ 90%]
+tests/test_p1_contrats_monkey.py::test_modele_absent_cent_fois_de_suite PASSED [ 95%]
+tests/test_p1_contrats_monkey.py::test_sequences_aleatoires_contre_un_modele PASSED [100%]
+
+=============================== warnings summary ===============================
+../../../../../usr/local/lib/python3.13/site-packages/_pytest/config/__init__.py:1464
+  /usr/local/lib/python3.13/site-packages/_pytest/config/__init__.py:1464: PytestConfigWarning: Unknown config option: asyncio_mode
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 20 passed, 1 warning in 8.67s =========================

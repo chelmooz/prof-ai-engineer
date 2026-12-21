@@ -100,6 +100,9 @@ services:
       BGE_M3_TOKENIZER_PATH: /app/tokenizer/bge-m3
       # Pas de repli HuggingFace en réseau privé : échec explicite si absent.
       BGE_M3_ALLOW_HF_FALLBACK: "false"
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
     volumes:
       - ../knowledge:/app/knowledge:ro
       - prof_ai_engineer_uploads:/app/data/uploads

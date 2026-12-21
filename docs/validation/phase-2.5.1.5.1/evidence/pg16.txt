@@ -1,0 +1,13 @@
+⚠️  pgvector.asyncpg non disponible — vérifiez : pip install pgvector
+server_version : 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+NOTICE:  table "rag_chunks" does not exist, skipping
+NOTICE:  type "vector" does not exist, skipping
+NOTICE:  column "embedding" of relation "rag_chunks" already exists, skipping
+PASS indexation initiale
+PASS liste vide : rejet, ancien index intact
+PASS chunk blanc : rejet, ancien index intact
+PASS échec au 2e INSERT : rollback, ancien index intact
+PASS remplacement réussi
+PASS répétition x50 idempotente
+PASS stats
+PASS suppression explicite

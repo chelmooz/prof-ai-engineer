@@ -44,6 +44,9 @@ RUN groupadd --gid 1001 appgroup && \
     useradd --uid 1001 --gid appgroup --shell /bin/bash --create-home appuser && \
     chown -R appuser:appgroup /app
 
+# Exécution sans WAN : aucun téléchargement ni télémétrie HuggingFace.
+ENV HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1
+
 USER appuser
 
 # ── Port ─────────────────────────────────────────────────────────────────────

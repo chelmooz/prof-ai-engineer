@@ -10,6 +10,7 @@ DIP appliqué :
 
 import asyncio
 import hashlib
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -22,7 +23,19 @@ from .document_format import (
     read_frontmatter,
     verify,
 )
-from .protocols import Chunker, DocumentExtractor, Transcriber
+from .protocols import (
+    Chunker,
+    DocumentExtractor,
+    NoIndexableContentError,
+    Transcriber,
+    has_indexable_content,
+)
+import re
+from .protocols import (
+    TranscriptionUnavailableError,
+    InvalidAudioError,
+    ExtractionError,
+)
 
 settings = get_settings()
 
@@ -64,6 +77,18 @@ def chunk_id_for(source_id: str, chunk_index: int) -> str:
     le contenu de la source, pas la ligne SQL qui le porte.
     """
     return f"{source_id[:16]}#{chunk_index}"
+
+
+def _file_id_for(path: Path) -> str:
+    """Identité d'un fichier indexé depuis un répertoire.
+
+    Un nom UUID (fichier téléversé) est conservé ; sinon l'identité dérive du
+    chemin complet, pour que ``a.txt`` et ``a.md`` ne se remplacent pas.
+    """
+    try:
+        return str(uuid.UUID(path.stem))
+    except ValueError:
+        return str(uuid.uuid5(uuid.NAMESPACE_URL, path.resolve().as_posix()))
 
 
 class DocumentProcessor:
@@ -120,7 +145,7 @@ class DocumentProcessor:
         Lire le fichier entier d'un coup peut saturer les 16 Go si plusieurs
         uploads sont simultanés. 8 Mo = bon compromis débit / pression mémoire.
         """
-        ext = Path(file.filename).suffix.lower()
+        ext = Path(file.filename or "").suffix.lower()
         if ext not in self.SUPPORTED_FORMATS:
             raise ValueError(f"Extension non autorisée : {ext}")
 
@@ -128,7 +153,9 @@ class DocumentProcessor:
         file_path = self.upload_dir / f"{file_id}{ext}"
         try:
             ecrits = await self._write_bounded(file, file_path)
-        except Exception:
+        except FileExistsError:
+            raise  # fichier d'une autre opération : ne pas y toucher
+        except BaseException:  # y compris l'annulation de la requête
             file_path.unlink(missing_ok=True)
             raise
 
@@ -139,7 +166,7 @@ class DocumentProcessor:
         """Écrit le flux par blocs de 8 Mo et rend le nombre d'octets écrits."""
         chunk_size = 8 * 1024 * 1024  # 8 Mo
         total = 0
-        with open(file_path, "wb") as f:
+        with open(file_path, "xb") as f:  # création exclusive
             while True:
                 data = await file.read(chunk_size)
                 if not data:
@@ -246,8 +273,27 @@ class DocumentProcessor:
     ) -> list[dict[str, Any]]:
         """
         Découpe le texte via le Chunker injecté.
+
+        Interdit de chunker du texte contenant des messages d'erreur de
+        transcription (ex. "[Transcription non disponible ...]"). Ces texts
+        sont rejetés d'entrée : aucun chunk n'est produit et le caller reçoit
+        une erreur NoIndexableContentError ou TranslationError selon le contexte.
         """
-        if not text.strip():
+        # Rejet des messages d'erreur de transcription connus
+        error_patterns = [
+            r"Transcription non disponible",
+            r"Modèle local indisponible",
+            r"ffmpeg indisponible",
+            r"fichier audio illisible",
+        ]
+        for pattern in error_patterns:
+            if re.search(pattern, text, re.IGNORECASE):
+                logger.warning(
+                    f"Rejet de texte contenant message d'erreur transcription : {text[:80]}..."
+                )
+                return []
+
+        if not has_indexable_content(text):
             return []
 
         if self._chunker:
@@ -294,6 +340,12 @@ class DocumentProcessor:
         Chaque tâche = extraction (thread) + encodage GPU batch + INSERT asyncpg.
 
         try/except dans _process_one : un fichier défaillant n'annule pas tout.
+        Les compteurs suivent le contrat :
+        - total_files : nombre total de fichiers candidats
+        - processed_files : nombre de fichiers dont le traitement a été tenté
+        - successful_files : nombre de fichiers ayant produit au moins un chunk en base
+        - failed_files : nombre de fichiers en échec (exception levée)
+        - total_chunks : nombre réel de chunks écrits en base.
         """
         dir_path = self._validate_directory(directory)
 
@@ -301,8 +353,9 @@ class DocumentProcessor:
 
         stats = {
             "total_files": len(files),
-            "processed": 0,
-            "failed": 0,
+            "processed_files": 0,
+            "successful_files": 0,
+            "failed_files": 0,
             "total_chunks": 0,
         }
 
@@ -312,20 +365,25 @@ class DocumentProcessor:
             async with semaphore:
                 try:
                     chunks = await self.process_document(str(file_path), file_path.name)
-                    await rag_engine.index_chunks(
-                        chunks, str(file_path.stem), file_path.name
+                    ecrits = await rag_engine.index_chunks(
+                        chunks, _file_id_for(file_path), file_path.name
                     )
-                    stats["processed"] += 1
-                    stats["total_chunks"] += len(chunks)
-                    logger.info(f"✅ {file_path.name} : {len(chunks)} chunks indexés")
+                    if not ecrits:
+                        raise NoIndexableContentError("aucun chunk écrit")
+                    stats["processed_files"] += 1
+                    stats["successful_files"] += 1
+                    stats["total_chunks"] += ecrits
+                    logger.info(f"✅ {file_path.name} : {ecrits} chunks indexés")
                 except Exception as e:
-                    stats["failed"] += 1
+                    stats["processed_files"] += 1
+                    stats["failed_files"] += 1
                     logger.error(f"❌ {file_path.name} : {e}")
 
         await asyncio.gather(*[_process_one(fp) for fp in files])
 
         logger.info(
-            f"📊 Indexation terminée : {stats['processed']}/{stats['total_files']} "
-            f"fichiers | {stats['total_chunks']} chunks | {stats['failed']} erreurs"
+            f"📊 Indexation terminée : {stats['processed_files']}/{stats['total_files']} "
+            f"fichiers traités | {stats['successful_files']} avec succès | "
+            f"{stats['total_chunks']} chunks | {stats['failed_files']} erreurs"
         )
         return stats

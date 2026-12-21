@@ -1,3 +1,5 @@
+> Les mentions de `rag_engine.py` ci-dessous sont historiques : le module est devenu le paquet `backend/api/rag_engine/`.
+
 # Feuille de route — Prof IA Engineer v1.5
 
 État **mesuré** sur ce dépôt, pas déclaré. Chaque case porte sa preuve.

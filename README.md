@@ -132,7 +132,7 @@ Dix routes, toutes derrière `Authorization: Bearer <API_TOKEN>`, sauf `/health`
 
 | Méthode | Route | Rôle |
 |---|---|---|
-| `GET` | `/health` | état DB / llama / GPU |
+| `GET` | `/health` | `healthy` / `degraded` (reranker) en 200, `unavailable` (DB, LLM, embeddings) en 503 |
 | `POST` | `/chat` | question → réponse vérifiée ou refus |
 | `GET` | `/chat/history` | historique (`limit` ∈ [1, 100]) |
 | `POST` | `/feedback` | note humaine, marquage `is_golden` |
@@ -147,6 +147,28 @@ Bornes d'entrée, appliquées à la frontière : `query` 1–4 000 caractères (
 de bord retirés), `top_k` ∈ [1, 50], `threshold` ∈ [0, 1], `session_id` ≤ 255,
 `conversation_id` au format UUID.
 
+### Contrat d'erreur (ingestion et génération)
+
+Un échec technique n'est jamais rendu comme une réponse ni comme un succès.
+`detail` vaut `{"code": …, "message": …}`.
+
+| Route | Situation | HTTP | `code` |
+|---|---|---|---|
+| `/chat` | délai de génération dépassé | 504 | `generation_timeout` |
+| `/chat` | LLM injoignable, interrompu ou 5xx | 503 | `generation_unavailable` |
+| `/chat` | réponse vide, illisible, autre échec | 502 | `generation_failed` |
+| `/documents/upload` | aucun contenu indexable | 422 | `no_indexable_content` |
+| `/documents/upload` | extraction en échec | 422 | `extraction_failed` |
+| `/documents/upload` | audio illisible | 422 | `invalid_audio` |
+| `/documents/upload` | Whisper, modèle ou ffmpeg absent | 503 | `transcription_unavailable` |
+| `/documents/upload` | transcription en échec | 500 | `transcription_failed` |
+
+Un modèle qui répond **hors du schéma** reste un refus du Quality Gate (200, C6),
+de même qu'un refus explicite (`declined`). Un upload en échec ne laisse aucun
+fichier. `Indexer.index_chunks` refuse une liste vide ou un chunk sans contenu et
+ne touche pas à l'index existant ; la suppression passe par
+`DELETE /documents/{file_id}`.
+
 ---
 
 ## Structure du dépôt
@@ -159,14 +181,16 @@ prof-ai-engineer/
 │   │   ├── laya/
 │   │   │   ├── gate.py           # Quality Gate — pur, sans E/S, fail-closed
 │   │   │   └── router.py         # planification du retrieval (déterministe)
-│   │   ├── rag_engine.py         # retrieval HNSW + FTS + RRF, embeddings
+│   │   ├── rag_engine/           # facade, retriever HNSW + FTS + RRF, indexer, generator
+│   │   ├── llm_clients.py        # clients llama.cpp / Ollama
+│   │   ├── embedding_clients.py  # embeddings, reranker, tokenizer
 │   │   ├── document_processor.py # ingestion multi-formats, plafond d'upload
 │   │   ├── document_format.py    # détection de format sur les octets
 │   │   ├── http_limits.py        # refus 413 avant lecture (ASGI)
 │   │   ├── evaluation.py         # Judge + Devil's Advocate (hors chemin actif)
 │   │   ├── schemas.py · config.py · protocols.py · validators.py
 │   │   └── database.py
-│   ├── tests/                    # 16 fichiers, 564 tests collectés
+│   ├── tests/                    # unitaires, Ghost, Monkey, intégration PG
 │   ├── Dockerfile
 │   └── pyproject.toml
 ├── deploy/

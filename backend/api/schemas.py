@@ -86,6 +86,8 @@ class FeedbackResponse(BaseModel):
 
 class HealthResponse(BaseModel):
     status: str
+    embeddings: str = "ok"
+    reranker: str = "ok"
     version: str
     database: str
     llama: str
@@ -429,7 +431,6 @@ class ChatResponse(BaseModel):
                 )
             if self.confidence_level is not ConfidenceLevel.LOW:
                 raise ValueError("un refus implique confidence_level = low")
-        elif self.verdict is LayaVerdict.ANSWER:
-            if not self.response.strip():
-                raise ValueError("une acceptation doit porter une réponse")
+        elif self.verdict is LayaVerdict.ANSWER and not self.response.strip():
+            raise ValueError("une acceptation doit porter une réponse")
         return self

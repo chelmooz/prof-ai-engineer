@@ -16,7 +16,7 @@ CORRECTIFS v6.0 CONSERVÉS :
   - FIX BUG#2 : Dockerfiles créés
   - FIX BUG#3 : nginx.conf créé
   - FIX BUG#4 : register_vector() dans database.py
-  - FIX BUG#5 : num_gpu=99 (toutes les couches GPU) dans rag_engine.py
+  - FIX BUG#5 : num_gpu=99 (toutes les couches GPU)
   - FIX BUG#6 : JWT_SECRET renommé API_TOKEN_SOURCE (pas de JWT émis)
 """
 
@@ -108,7 +108,7 @@ class Settings(BaseSettings):
     # BGE-M3 (BAAI, Apache 2.0) — remplace paraphrase-multilingual-mpnet
     # (2021, obsolète sur MTEB 2026). Meilleur choix local pour retrieval FR.
     # ⚠️ Dimension 1024 (vs 768 avant) — cf. database.py vector(1024) et
-    # rag_engine.py. Changement de modèle = changement d'espace vectoriel :
+    # rag_engine/indexer.py. Changement de modèle = changement d'espace vectoriel :
     # TOUS les documents existants doivent être ré-indexés, un simple
     # redimensionnement de colonne ne suffit pas (vecteurs incompatibles).
     # Affichage /health + nom sémantique du modèle servi par :8082 (G6-T02).
@@ -125,7 +125,7 @@ class Settings(BaseSettings):
     # Repli sur HuggingFace si le tokenizer local est absent. True par défaut
     # (dev, CI) ; le compose le met à false : en réseau privé (A4), un tokenizer
     # absent ou incomplet doit faire échouer le backend, pas le télécharger.
-    BGE_M3_ALLOW_HF_FALLBACK: bool = True
+    BGE_M3_ALLOW_HF_FALLBACK: bool = False
     # Règle master G3 : batch ≤ 4 sur CPU BC-250 (mémoire unifiée). Avec
     # llama-server le lot HTTP n'est qu'une amortisation de requête — le
     # serveur découpe en interne — mais on reste conforme au maître.

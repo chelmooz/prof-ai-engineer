@@ -175,7 +175,7 @@ class TestRetrieveSQLBuilding:
     def test_ancien_double_calcul_absent(self):
         """La formule dupliquée dans WHERE ne doit plus exister (F04)."""
         from pathlib import Path
-        source_path = Path(__file__).parent.parent / "api" / "rag_engine.py"
+        source_path = Path(__file__).parent.parent / "api" / "rag_engine" / "retriever.py"
         source = source_path.read_text(encoding="utf-8")
         assert "WHERE 1 - (embedding" not in source, \
             "Double calcul cosine encore présent dans une clause WHERE — F04 non corrigé"
@@ -183,7 +183,7 @@ class TestRetrieveSQLBuilding:
     def test_score_desc_present(self):
         """Les résultats du CTE doivent être triés par score DESC."""
         from pathlib import Path
-        source_path = Path(__file__).parent.parent / "api" / "rag_engine.py"
+        source_path = Path(__file__).parent.parent / "api" / "rag_engine" / "retriever.py"
         source = source_path.read_text(encoding="utf-8")
         assert "ORDER BY score DESC" in source, \
             "ORDER BY score DESC absent — tri des résultats CTE manquant"
@@ -250,14 +250,15 @@ class TestRetrieveSQLHybride:
         assert "COALESCE(d.filename, l.filename)" in sql
 
     def test_seuil_cosinus_filtre_dense_et_conserve_lex_only(self):
-        """Règle approuvée : score IS NULL (lex-only) ou score >= seuil —
+        """N-03 : le seuil filtre la seule branche dense, jamais la fusion —
         le seuil s'applique à la similarité cosinus, jamais au rrf_score."""
         from api.rag_engine import Retriever
 
         sql, params = Retriever._build_retrieve_sql(
             self._vec(), 5, 0.72, query_text="GraphRAG"
         )
-        assert "WHERE score IS NULL OR score >= $3" in sql
+        assert "WHERE score >= $3" in sql.split("lex AS")[0]
+        assert "$3" not in sql.split("lex AS")[1]
         assert "ORDER BY rrf_score DESC" in sql
 
     def test_branche_legacy_inchangee(self):
@@ -536,9 +537,9 @@ class TestIndexationLogic:
 
         from api.rag_engine import Indexer
 
-        embeddings = np.array([[0.1, 0.2], [np.nan, 0.4]])
+        embeddings = np.array([[0.1] * 1024, [np.nan] * 1024])
 
-        with pytest.raises(RuntimeError, match="embeddings NaN"):
+        with pytest.raises(RuntimeError, match="non finis"):
             Indexer._validate_embeddings(embeddings, "test.pdf")
 
     def test_validate_embeddings_passes_on_valid(self):
@@ -547,7 +548,7 @@ class TestIndexationLogic:
 
         from api.rag_engine import Indexer
 
-        embeddings = np.array([[0.1, 0.2], [0.3, 0.4]])
+        embeddings = np.array([[0.1] * 1024, [0.3] * 1024])
 
         # Ne doit pas lever
         Indexer._validate_embeddings(embeddings, "test.pdf")

@@ -1,0 +1,3 @@
+# Outils de validation hors projet (substituts) : non soumis aux règles du backend.
+[lint]
+select = []

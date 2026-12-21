@@ -108,8 +108,8 @@ class Profiler:
             ["dmesg", "--since", self._depuis], capture_output=True, text=True
         ).stdout
         return "\n".join(
-            l for l in sortie.splitlines()
-            if "amdgpu" in l and ("error" in l.lower() or "fault" in l.lower() or "hang" in l.lower())
+            ligne for ligne in sortie.splitlines()
+            if "amdgpu" in ligne and any(m in ligne.lower() for m in ("error", "fault", "hang"))
         )
 
     # ── Mesure ────────────────────────────────────────────────────────────

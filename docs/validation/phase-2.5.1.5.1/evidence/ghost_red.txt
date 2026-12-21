@@ -1,0 +1,528 @@
+FFFFFFFFFFFFFFFFFFFFF.FFFFFFFF.FFFFF.FF.FFFFFFFFFFFFFFFFF.FFFFF...       [100%]
+=================================== FAILURES ===================================
+_ test_p101_generate_leve_une_erreur_typee[panne0-GenerationTimeoutError-LlamaCppClient] _
+tests/test_p1_contrats_ghost.py:169: in test_p101_generate_leve_une_erreur_typee
+    with pytest.raises(_erreur(attendu)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE _AbsenteError
+_ test_p101_generate_leve_une_erreur_typee[panne0-GenerationTimeoutError-OllamaLLMClient] _
+tests/test_p1_contrats_ghost.py:169: in test_p101_generate_leve_une_erreur_typee
+    with pytest.raises(_erreur(attendu)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE _AbsenteError
+_ test_p101_generate_leve_une_erreur_typee[panne1-GenerationTimeoutError-LlamaCppClient] _
+tests/test_p1_contrats_ghost.py:169: in test_p101_generate_leve_une_erreur_typee
+    with pytest.raises(_erreur(attendu)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE _AbsenteError
+_ test_p101_generate_leve_une_erreur_typee[panne1-GenerationTimeoutError-OllamaLLMClient] _
+tests/test_p1_contrats_ghost.py:169: in test_p101_generate_leve_une_erreur_typee
+    with pytest.raises(_erreur(attendu)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE _AbsenteError
+_ test_p101_generate_leve_une_erreur_typee[panne2-GenerationUnavailableError-LlamaCppClient] _
+tests/test_p1_contrats_ghost.py:169: in test_p101_generate_leve_une_erreur_typee
+    with pytest.raises(_erreur(attendu)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE _AbsenteError
+_ test_p101_generate_leve_une_erreur_typee[panne2-GenerationUnavailableError-OllamaLLMClient] _
+tests/test_p1_contrats_ghost.py:169: in test_p101_generate_leve_une_erreur_typee
+    with pytest.raises(_erreur(attendu)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE _AbsenteError
+_ test_p101_generate_leve_une_erreur_typee[panne3-GenerationUnavailableError-LlamaCppClient] _
+tests/test_p1_contrats_ghost.py:169: in test_p101_generate_leve_une_erreur_typee
+    with pytest.raises(_erreur(attendu)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE _AbsenteError
+_ test_p101_generate_leve_une_erreur_typee[panne3-GenerationUnavailableError-OllamaLLMClient] _
+tests/test_p1_contrats_ghost.py:169: in test_p101_generate_leve_une_erreur_typee
+    with pytest.raises(_erreur(attendu)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE _AbsenteError
+_ test_p101_generate_leve_une_erreur_typee[panne4-GenerationError-LlamaCppClient] _
+tests/test_p1_contrats_ghost.py:169: in test_p101_generate_leve_une_erreur_typee
+    with pytest.raises(_erreur(attendu)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE _AbsenteError
+_ test_p101_generate_leve_une_erreur_typee[panne4-GenerationError-OllamaLLMClient] _
+tests/test_p1_contrats_ghost.py:169: in test_p101_generate_leve_une_erreur_typee
+    with pytest.raises(_erreur(attendu)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE _AbsenteError
+_ test_p101_generate_structured_distingue_les_pannes[panne0-GenerationTimeoutError] _
+api/llm_clients.py:75: in generate_structured
+    resp = await self._client.post(
+/usr/local/lib/python3.13/unittest/mock.py:2327: in _execute_mock_call
+    raise effect
+api/llm_clients.py:109: in generate
+    response = await self._client.post(
+/usr/local/lib/python3.13/unittest/mock.py:2327: in _execute_mock_call
+    raise effect
+api/llm_clients.py:26: in generate
+    response = await self._client.post(
+/usr/local/lib/python3.13/unittest/mock.py:2327: in _execute_mock_call
+    raise effect
+E   httpx.ReadTimeout: lent
+
+The above exception was the direct cause of the following exception:
+tests/test_p1_contrats_ghost.py:176: in test_p101_generate_structured_distingue_les_pannes
+    await _client_llm(LlamaCppClient, leve=panne).generate_structured("q", "s", {})
+api/llm_clients.py:83: in generate_structured
+    raise StructuredOutputError(f"fournisseur structuré en échec : {exc}") from exc
+E   api.protocols.StructuredOutputError: fournisseur structuré en échec : lent
+_ test_p101_generate_structured_distingue_les_pannes[panne1-GenerationTimeoutError] _
+api/llm_clients.py:75: in generate_structured
+    resp = await self._client.post(
+/usr/local/lib/python3.13/unittest/mock.py:2327: in _execute_mock_call
+    raise effect
+api/llm_clients.py:109: in generate
+    response = await self._client.post(
+/usr/local/lib/python3.13/unittest/mock.py:2327: in _execute_mock_call
+    raise effect
+api/llm_clients.py:26: in generate
+    response = await self._client.post(
+/usr/local/lib/python3.13/unittest/mock.py:2327: in _execute_mock_call
+    raise effect
+E   TimeoutError
+
+The above exception was the direct cause of the following exception:
+tests/test_p1_contrats_ghost.py:176: in test_p101_generate_structured_distingue_les_pannes
+    await _client_llm(LlamaCppClient, leve=panne).generate_structured("q", "s", {})
+api/llm_clients.py:83: in generate_structured
+    raise StructuredOutputError(f"fournisseur structuré en échec : {exc}") from exc
+E   api.protocols.StructuredOutputError: fournisseur structuré en échec :
+_ test_p101_generate_structured_distingue_les_pannes[panne2-GenerationUnavailableError] _
+api/llm_clients.py:75: in generate_structured
+    resp = await self._client.post(
+/usr/local/lib/python3.13/unittest/mock.py:2327: in _execute_mock_call
+    raise effect
+api/llm_clients.py:109: in generate
+    response = await self._client.post(
+/usr/local/lib/python3.13/unittest/mock.py:2327: in _execute_mock_call
+    raise effect
+api/llm_clients.py:26: in generate
+    response = await self._client.post(
+/usr/local/lib/python3.13/unittest/mock.py:2327: in _execute_mock_call
+    raise effect
+E   httpx.ConnectError: refusé
+
+The above exception was the direct cause of the following exception:
+tests/test_p1_contrats_ghost.py:176: in test_p101_generate_structured_distingue_les_pannes
+    await _client_llm(LlamaCppClient, leve=panne).generate_structured("q", "s", {})
+api/llm_clients.py:83: in generate_structured
+    raise StructuredOutputError(f"fournisseur structuré en échec : {exc}") from exc
+E   api.protocols.StructuredOutputError: fournisseur structuré en échec : refusé
+_ test_p101_generate_structured_distingue_les_pannes[panne3-GenerationUnavailableError] _
+api/llm_clients.py:75: in generate_structured
+    resp = await self._client.post(
+/usr/local/lib/python3.13/unittest/mock.py:2327: in _execute_mock_call
+    raise effect
+api/llm_clients.py:109: in generate
+    response = await self._client.post(
+/usr/local/lib/python3.13/unittest/mock.py:2327: in _execute_mock_call
+    raise effect
+api/llm_clients.py:26: in generate
+    response = await self._client.post(
+/usr/local/lib/python3.13/unittest/mock.py:2327: in _execute_mock_call
+    raise effect
+E   httpx.RemoteProtocolError: arrêt en cours
+
+The above exception was the direct cause of the following exception:
+tests/test_p1_contrats_ghost.py:176: in test_p101_generate_structured_distingue_les_pannes
+    await _client_llm(LlamaCppClient, leve=panne).generate_structured("q", "s", {})
+api/llm_clients.py:83: in generate_structured
+    raise StructuredOutputError(f"fournisseur structuré en échec : {exc}") from exc
+E   api.protocols.StructuredOutputError: fournisseur structuré en échec : arrêt en cours
+__ test_p101_generate_structured_distingue_les_pannes[panne4-GenerationError] __
+api/llm_clients.py:75: in generate_structured
+    resp = await self._client.post(
+/usr/local/lib/python3.13/unittest/mock.py:2327: in _execute_mock_call
+    raise effect
+api/llm_clients.py:109: in generate
+    response = await self._client.post(
+/usr/local/lib/python3.13/unittest/mock.py:2327: in _execute_mock_call
+    raise effect
+api/llm_clients.py:26: in generate
+    response = await self._client.post(
+/usr/local/lib/python3.13/unittest/mock.py:2327: in _execute_mock_call
+    raise effect
+E   RuntimeError: inattendu
+
+The above exception was the direct cause of the following exception:
+tests/test_p1_contrats_ghost.py:176: in test_p101_generate_structured_distingue_les_pannes
+    await _client_llm(LlamaCppClient, leve=panne).generate_structured("q", "s", {})
+api/llm_clients.py:83: in generate_structured
+    raise StructuredOutputError(f"fournisseur structuré en échec : {exc}") from exc
+E   api.protocols.StructuredOutputError: fournisseur structuré en échec : inattendu
+__ test_p101_reponse_vide_ou_invalide_est_une_erreur[LlamaCppClient-charge0] ___
+tests/test_p1_contrats_ghost.py:191: in test_p101_reponse_vide_ou_invalide_est_une_erreur
+    with pytest.raises(_erreur("InvalidGenerationResponseError")):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE _AbsenteError
+__ test_p101_reponse_vide_ou_invalide_est_une_erreur[LlamaCppClient-charge1] ___
+tests/test_p1_contrats_ghost.py:191: in test_p101_reponse_vide_ou_invalide_est_une_erreur
+    with pytest.raises(_erreur("InvalidGenerationResponseError")):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE _AbsenteError
+__ test_p101_reponse_vide_ou_invalide_est_une_erreur[LlamaCppClient-charge2] ___
+tests/test_p1_contrats_ghost.py:191: in test_p101_reponse_vide_ou_invalide_est_une_erreur
+    with pytest.raises(_erreur("InvalidGenerationResponseError")):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE _AbsenteError
+__ test_p101_reponse_vide_ou_invalide_est_une_erreur[LlamaCppClient-charge3] ___
+tests/test_p1_contrats_ghost.py:191: in test_p101_reponse_vide_ou_invalide_est_une_erreur
+    with pytest.raises(_erreur("InvalidGenerationResponseError")):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE _AbsenteError
+__ test_p101_reponse_vide_ou_invalide_est_une_erreur[OllamaLLMClient-charge4] __
+tests/test_p1_contrats_ghost.py:191: in test_p101_reponse_vide_ou_invalide_est_une_erreur
+    with pytest.raises(_erreur("InvalidGenerationResponseError")):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE _AbsenteError
+__ test_p101_reponse_vide_ou_invalide_est_une_erreur[OllamaLLMClient-charge5] __
+tests/test_p1_contrats_ghost.py:191: in test_p101_reponse_vide_ou_invalide_est_une_erreur
+    with pytest.raises(_erreur("InvalidGenerationResponseError")):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE _AbsenteError
+________________ test_p101_generator_refuse_une_reponse_vide[] _________________
+tests/test_p1_contrats_ghost.py:205: in test_p101_generator_refuse_une_reponse_vide
+    with pytest.raises(_erreur("InvalidGenerationResponseError")):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE _AbsenteError
+_______________ test_p101_generator_refuse_une_reponse_vide[   ] _______________
+tests/test_p1_contrats_ghost.py:205: in test_p101_generator_refuse_une_reponse_vide
+    with pytest.raises(_erreur("InvalidGenerationResponseError")):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE _AbsenteError
+______________ test_p101_generator_refuse_une_reponse_vide[None] _______________
+tests/test_p1_contrats_ghost.py:205: in test_p101_generator_refuse_une_reponse_vide
+    with pytest.raises(_erreur("InvalidGenerationResponseError")):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE _AbsenteError
+____ test_p101_api_chat_ne_presente_pas_une_panne_comme_reponse[panne0-504] ____
+tests/test_p1_contrats_ghost.py:238: in test_p101_api_chat_ne_presente_pas_une_panne_comme_reponse
+    with pytest.raises(HTTPException) as info:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE HTTPException
+------------------------------ Captured log call -------------------------------
+WARNING  loguru-stub:__init__.py:10 Génération structurée impossible - refus par défaut
+____ test_p101_api_chat_ne_presente_pas_une_panne_comme_reponse[panne1-503] ____
+tests/test_p1_contrats_ghost.py:238: in test_p101_api_chat_ne_presente_pas_une_panne_comme_reponse
+    with pytest.raises(HTTPException) as info:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE HTTPException
+------------------------------ Captured log call -------------------------------
+WARNING  loguru-stub:__init__.py:10 Génération structurée impossible - refus par défaut
+____ test_p101_api_chat_ne_presente_pas_une_panne_comme_reponse[panne2-503] ____
+tests/test_p1_contrats_ghost.py:238: in test_p101_api_chat_ne_presente_pas_une_panne_comme_reponse
+    with pytest.raises(HTTPException) as info:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE HTTPException
+------------------------------ Captured log call -------------------------------
+WARNING  loguru-stub:__init__.py:10 Génération structurée impossible - refus par défaut
+____ test_p101_api_chat_ne_presente_pas_une_panne_comme_reponse[panne3-502] ____
+tests/test_p1_contrats_ghost.py:238: in test_p101_api_chat_ne_presente_pas_une_panne_comme_reponse
+    with pytest.raises(HTTPException) as info:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE HTTPException
+------------------------------ Captured log call -------------------------------
+WARNING  loguru-stub:__init__.py:10 Génération structurée impossible - refus par défaut
+_________________ test_p101_api_chat_reponse_fournisseur_vide __________________
+tests/test_p1_contrats_ghost.py:247: in test_p101_api_chat_reponse_fournisseur_vide
+    with pytest.raises(HTTPException) as info:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE HTTPException
+------------------------------ Captured log call -------------------------------
+WARNING  loguru-stub:__init__.py:10 Génération structurée impossible - refus par défaut
+____________ test_p102_echec_indexation_supprime_le_fichier[panne0] ____________
+tests/test_p1_contrats_ghost.py:271: in test_p102_echec_indexation_supprime_le_fichier
+    assert list(tmp_path.iterdir()) == [etranger]
+E   AssertionError: assert [PosixPath('/...62a9ac4.txt')] == [PosixPath('/...tranger.txt')]
+E     
+E     Left contains one more item: PosixPath('/tmp/pytest-of-root/pytest-15/test_p102_echec_indexation_sup0/af26f5b7-2c94-4094-ba0f-03b6562a9ac4.txt')
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+ERROR    loguru-stub:__init__.py:11 ❌ Erreur indexation a.txt : embedding
+____________ test_p102_echec_indexation_supprime_le_fichier[panne1] ____________
+tests/test_p1_contrats_ghost.py:271: in test_p102_echec_indexation_supprime_le_fichier
+    assert list(tmp_path.iterdir()) == [etranger]
+E   AssertionError: assert [PosixPath('/...953b627.txt')] == [PosixPath('/...tranger.txt')]
+E     
+E     Left contains one more item: PosixPath('/tmp/pytest-of-root/pytest-15/test_p102_echec_indexation_sup1/7ab3d1b2-ab8e-48f9-90a3-4832f953b627.txt')
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+ERROR    loguru-stub:__init__.py:11 ❌ Erreur indexation a.txt : pg
+____________ test_p102_echec_indexation_supprime_le_fichier[panne2] ____________
+tests/test_p1_contrats_ghost.py:271: in test_p102_echec_indexation_supprime_le_fichier
+    assert list(tmp_path.iterdir()) == [etranger]
+E   AssertionError: assert [PosixPath('/...02741d4.txt')] == [PosixPath('/...tranger.txt')]
+E     
+E     Left contains one more item: PosixPath('/tmp/pytest-of-root/pytest-15/test_p102_echec_indexation_sup2/fab4889f-8d37-4443-9589-4f0d102741d4.txt')
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+ERROR    loguru-stub:__init__.py:11 ❌ Erreur indexation a.txt : disque
+________________ test_p102_echec_extraction_supprime_le_fichier ________________
+tests/test_p1_contrats_ghost.py:279: in test_p102_echec_extraction_supprime_le_fichier
+    assert list(tmp_path.iterdir()) == []
+E   AssertionError: assert [PosixPath('/...105ee08.txt')] == []
+E     
+E     Left contains one more item: PosixPath('/tmp/pytest-of-root/pytest-15/test_p102_echec_extraction_sup0/f283d5f3-5b9c-464f-b3c5-e3e37105ee08.txt')
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+ERROR    loguru-stub:__init__.py:11 ❌ Erreur indexation a.txt : extraction
+_________ test_p102_annulation_pendant_indexation_supprime_le_fichier __________
+tests/test_p1_contrats_ghost.py:286: in test_p102_annulation_pendant_indexation_supprime_le_fichier
+    assert list(tmp_path.iterdir()) == []
+E   AssertionError: assert [PosixPath('/...ab021cc.txt')] == []
+E     
+E     Left contains one more item: PosixPath('/tmp/pytest-of-root/pytest-15/test_p102_annulation_pendant_i0/e3f3faeb-bb02-4aa6-8f4d-74491ab021cc.txt')
+E     Use -v to get more diff
+_______________ test_p102_interruption_pendant_ecriture[panne1] ________________
+tests/test_p1_contrats_ghost.py:295: in test_p102_interruption_pendant_ecriture
+    assert list(tmp_path.iterdir()) == []
+E   AssertionError: assert [PosixPath('/...tifiant.txt')] == []
+E     
+E     Left contains one more item: PosixPath('/tmp/pytest-of-root/pytest-15/test_p102_interruption_pendant1/identifiant.txt')
+E     Use -v to get more diff
+_____________ test_p102_fichier_preexistant_ni_ecrase_ni_supprime ______________
+tests/test_p1_contrats_ghost.py:302: in test_p102_fichier_preexistant_ni_ecrase_ni_supprime
+    with pytest.raises(FileExistsError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE FileExistsError
+__________________________ test_p103_document_vide[] ___________________________
+tests/test_p1_contrats_ghost.py:321: in test_p103_document_vide
+    erreur = await _televersement_refuse(
+tests/test_p1_contrats_ghost.py:115: in _televersement_refuse
+    with pytest.raises(HTTPException) as info:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE HTTPException
+------------------------------ Captured log call -------------------------------
+WARNING  loguru-stub:__init__.py:10 ⚠️  Aucun chunk à indexer
+_______________________ test_p103_document_vide[  \n\t ] _______________________
+tests/test_p1_contrats_ghost.py:321: in test_p103_document_vide
+    erreur = await _televersement_refuse(
+tests/test_p1_contrats_ghost.py:115: in _televersement_refuse
+    with pytest.raises(HTTPException) as info:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE HTTPException
+------------------------------ Captured log call -------------------------------
+WARNING  loguru-stub:__init__.py:10 ⚠️  Aucun chunk à indexer
+____________________ test_p103_document_vide[\xef\xbb\xbf] _____________________
+tests/test_p1_contrats_ghost.py:321: in test_p103_document_vide
+    erreur = await _televersement_refuse(
+tests/test_p1_contrats_ghost.py:115: in _televersement_refuse
+    with pytest.raises(HTTPException) as info:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE HTTPException
+______________________ test_p103_document_vide[\x00\x00] _______________________
+tests/test_p1_contrats_ghost.py:321: in test_p103_document_vide
+    erreur = await _televersement_refuse(
+tests/test_p1_contrats_ghost.py:115: in _televersement_refuse
+    with pytest.raises(HTTPException) as info:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE HTTPException
+______________________ test_p103_indexer_qui_n_ecrit_rien ______________________
+tests/test_p1_contrats_ghost.py:331: in test_p103_indexer_qui_n_ecrit_rien
+    erreur = await _televersement_refuse(_processeur(tmp_path), rag, "a.txt", b"contenu")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_p1_contrats_ghost.py:115: in _televersement_refuse
+    with pytest.raises(HTTPException) as info:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE HTTPException
+________________ test_p103_panne_d_extraction_distincte_du_vide ________________
+tests/test_p1_contrats_ghost.py:339: in test_p103_panne_d_extraction_distincte_du_vide
+    erreur = await _televersement_refuse(
+tests/test_p1_contrats_ghost.py:115: in _televersement_refuse
+    with pytest.raises(HTTPException) as info:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE HTTPException
+------------------------------ Captured log call -------------------------------
+ERROR    api.document_components:document_components.py:67 Extraction DOCX : archive corrompue
+WARNING  loguru-stub:__init__.py:10 ⚠️  Aucun chunk à indexer
+___________ test_p103_repertoire_un_fichier_vide_n_est_pas_un_succes ___________
+tests/test_p1_contrats_ghost.py:350: in test_p103_repertoire_un_fichier_vide_n_est_pas_un_succes
+    assert (stats["processed"], stats["failed"], stats["total_chunks"]) == (1, 1, 1)
+E   assert (2, 0, 1) == (1, 1, 1)
+E     
+E     At index 0 diff: 2 != 1
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  loguru-stub:__init__.py:10 ⚠️  Aucun chunk à indexer
+__ test_p104_transcripteur_leve[whisper_absent-TranscriptionUnavailableError] __
+tests/test_p1_contrats_ghost.py:378: in test_p104_transcripteur_leve
+    with pytest.raises(_erreur(attendu)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE _AbsenteError
+------------------------------ Captured log call -------------------------------
+WARNING  api.document_components:document_components.py:218 Whisper non installé — transcription ignorée
+__ test_p104_transcripteur_leve[modele_absent-TranscriptionUnavailableError] ___
+tests/test_p1_contrats_ghost.py:378: in test_p104_transcripteur_leve
+    with pytest.raises(_erreur(attendu)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE _AbsenteError
+------------------------------ Captured log call -------------------------------
+ERROR    api.document_components:document_components.py:222 Transcription : WHISPER_MODEL_PATH doit désigner un modèle Whisper local (.pt)
+________ test_p104_transcripteur_leve[audio_invalide-InvalidAudioError] ________
+tests/test_p1_contrats_ghost.py:378: in test_p104_transcripteur_leve
+    with pytest.raises(_erreur(attendu)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE _AbsenteError
+____________ test_p104_transcripteur_leve[panne-TranscriptionError] ____________
+tests/test_p1_contrats_ghost.py:378: in test_p104_transcripteur_leve
+    with pytest.raises(_erreur(attendu)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE _AbsenteError
+------------------------------ Captured log call -------------------------------
+ERROR    api.document_components:document_components.py:222 Transcription : gpu
+______ test_p104_transcripteur_leve[resultat_invalide-TranscriptionError] ______
+tests/test_p1_contrats_ghost.py:378: in test_p104_transcripteur_leve
+    with pytest.raises(_erreur(attendu)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE _AbsenteError
+_________________ test_p104_transcription_reussie_mais_vide[] __________________
+tests/test_p1_contrats_ghost.py:386: in test_p104_transcription_reussie_mais_vide
+    erreur = await _televersement_refuse(
+tests/test_p1_contrats_ghost.py:115: in _televersement_refuse
+    with pytest.raises(HTTPException) as info:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE HTTPException
+------------------------------ Captured log call -------------------------------
+WARNING  loguru-stub:__init__.py:10 ⚠️  Aucun chunk à indexer
+________________ test_p104_transcription_reussie_mais_vide[   ] ________________
+tests/test_p1_contrats_ghost.py:386: in test_p104_transcription_reussie_mais_vide
+    erreur = await _televersement_refuse(
+tests/test_p1_contrats_ghost.py:115: in _televersement_refuse
+    with pytest.raises(HTTPException) as info:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE HTTPException
+------------------------------ Captured log call -------------------------------
+WARNING  loguru-stub:__init__.py:10 ⚠️  Aucun chunk à indexer
+_ test_p104_echec_n_est_jamais_indexe[whisper_absent-503-transcription_unavailable] _
+tests/test_p1_contrats_ghost.py:411: in test_p104_echec_n_est_jamais_indexe
+    erreur = await _televersement_refuse(
+tests/test_p1_contrats_ghost.py:115: in _televersement_refuse
+    with pytest.raises(HTTPException) as info:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE HTTPException
+------------------------------ Captured log call -------------------------------
+WARNING  api.document_components:document_components.py:218 Whisper non installé — transcription ignorée
+____ test_p104_echec_n_est_jamais_indexe[audio_invalide-422-invalid_audio] _____
+tests/test_p1_contrats_ghost.py:411: in test_p104_echec_n_est_jamais_indexe
+    erreur = await _televersement_refuse(
+tests/test_p1_contrats_ghost.py:115: in _televersement_refuse
+    with pytest.raises(HTTPException) as info:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE HTTPException
+_____ test_p104_echec_n_est_jamais_indexe[panne-500-transcription_failed] ______
+tests/test_p1_contrats_ghost.py:411: in test_p104_echec_n_est_jamais_indexe
+    erreur = await _televersement_refuse(
+tests/test_p1_contrats_ghost.py:115: in _televersement_refuse
+    with pytest.raises(HTTPException) as info:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE HTTPException
+------------------------------ Captured log call -------------------------------
+ERROR    api.document_components:document_components.py:222 Transcription : gpu
+WARNING  loguru-stub:__init__.py:10 ⚠️  Aucun chunk à indexer
+__________ test_p105_reindexation_vide_rejetee_explicitement[chunks0] __________
+tests/test_p1_contrats_ghost.py:438: in test_p105_reindexation_vide_rejetee_explicitement
+    with pytest.raises(_erreur("NoIndexableContentError")):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE _AbsenteError
+------------------------------ Captured log call -------------------------------
+WARNING  loguru-stub:__init__.py:10 ⚠️  Aucun chunk à indexer
+__________ test_p105_reindexation_vide_rejetee_explicitement[chunks1] __________
+tests/test_p1_contrats_ghost.py:438: in test_p105_reindexation_vide_rejetee_explicitement
+    with pytest.raises(_erreur("NoIndexableContentError")):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE _AbsenteError
+__________ test_p105_reindexation_vide_rejetee_explicitement[chunks2] __________
+tests/test_p1_contrats_ghost.py:438: in test_p105_reindexation_vide_rejetee_explicitement
+    with pytest.raises(_erreur("NoIndexableContentError")):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE _AbsenteError
+________ test_p105_repertoire_preserve_l_ancien_index[extraction_vide] _________
+tests/test_p1_contrats_ghost.py:453: in test_p105_repertoire_preserve_l_ancien_index
+    assert (stats["processed"], stats["failed"]) == (0, 1)
+E   assert (1, 0) == (0, 1)
+E     
+E     At index 0 diff: 1 != 0
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  loguru-stub:__init__.py:10 ⚠️  Aucun chunk à indexer
+_____ test_p105_repertoire_preserve_l_ancien_index[transcription_echouee] ______
+tests/test_p1_contrats_ghost.py:452: in test_p105_repertoire_preserve_l_ancien_index
+    assert [ligne[3] for ligne in base.lignes] == ["ancien"]
+E   AssertionError: assert ['[Transcript...nai-whisper]'] == ['ancien']
+E     
+E     At index 0 diff: '[Transcription non disponible — installer openai-whisper]' != 'ancien'
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  api.document_components:document_components.py:218 Whisper non installé — transcription ignorée
+=============================== warnings summary ===============================
+../../../../../../../../usr/local/lib/python3.13/site-packages/_pytest/config/__init__.py:1464
+  /usr/local/lib/python3.13/site-packages/_pytest/config/__init__.py:1464: PytestConfigWarning: Unknown config option: asyncio_mode
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_p1_contrats_ghost.py::test_p101_generate_leve_une_erreur_typee[panne0-GenerationTimeoutError-LlamaCppClient]
+FAILED tests/test_p1_contrats_ghost.py::test_p101_generate_leve_une_erreur_typee[panne0-GenerationTimeoutError-OllamaLLMClient]
+FAILED tests/test_p1_contrats_ghost.py::test_p101_generate_leve_une_erreur_typee[panne1-GenerationTimeoutError-LlamaCppClient]
+FAILED tests/test_p1_contrats_ghost.py::test_p101_generate_leve_une_erreur_typee[panne1-GenerationTimeoutError-OllamaLLMClient]
+FAILED tests/test_p1_contrats_ghost.py::test_p101_generate_leve_une_erreur_typee[panne2-GenerationUnavailableError-LlamaCppClient]
+FAILED tests/test_p1_contrats_ghost.py::test_p101_generate_leve_une_erreur_typee[panne2-GenerationUnavailableError-OllamaLLMClient]
+FAILED tests/test_p1_contrats_ghost.py::test_p101_generate_leve_une_erreur_typee[panne3-GenerationUnavailableError-LlamaCppClient]
+FAILED tests/test_p1_contrats_ghost.py::test_p101_generate_leve_une_erreur_typee[panne3-GenerationUnavailableError-OllamaLLMClient]
+FAILED tests/test_p1_contrats_ghost.py::test_p101_generate_leve_une_erreur_typee[panne4-GenerationError-LlamaCppClient]
+FAILED tests/test_p1_contrats_ghost.py::test_p101_generate_leve_une_erreur_typee[panne4-GenerationError-OllamaLLMClient]
+FAILED tests/test_p1_contrats_ghost.py::test_p101_generate_structured_distingue_les_pannes[panne0-GenerationTimeoutError]
+FAILED tests/test_p1_contrats_ghost.py::test_p101_generate_structured_distingue_les_pannes[panne1-GenerationTimeoutError]
+FAILED tests/test_p1_contrats_ghost.py::test_p101_generate_structured_distingue_les_pannes[panne2-GenerationUnavailableError]
+FAILED tests/test_p1_contrats_ghost.py::test_p101_generate_structured_distingue_les_pannes[panne3-GenerationUnavailableError]
+FAILED tests/test_p1_contrats_ghost.py::test_p101_generate_structured_distingue_les_pannes[panne4-GenerationError]
+FAILED tests/test_p1_contrats_ghost.py::test_p101_reponse_vide_ou_invalide_est_une_erreur[LlamaCppClient-charge0]
+FAILED tests/test_p1_contrats_ghost.py::test_p101_reponse_vide_ou_invalide_est_une_erreur[LlamaCppClient-charge1]
+FAILED tests/test_p1_contrats_ghost.py::test_p101_reponse_vide_ou_invalide_est_une_erreur[LlamaCppClient-charge2]
+FAILED tests/test_p1_contrats_ghost.py::test_p101_reponse_vide_ou_invalide_est_une_erreur[LlamaCppClient-charge3]
+FAILED tests/test_p1_contrats_ghost.py::test_p101_reponse_vide_ou_invalide_est_une_erreur[OllamaLLMClient-charge4]
+FAILED tests/test_p1_contrats_ghost.py::test_p101_reponse_vide_ou_invalide_est_une_erreur[OllamaLLMClient-charge5]
+FAILED tests/test_p1_contrats_ghost.py::test_p101_generator_refuse_une_reponse_vide[]
+FAILED tests/test_p1_contrats_ghost.py::test_p101_generator_refuse_une_reponse_vide[   ]
+FAILED tests/test_p1_contrats_ghost.py::test_p101_generator_refuse_une_reponse_vide[None]
+FAILED tests/test_p1_contrats_ghost.py::test_p101_api_chat_ne_presente_pas_une_panne_comme_reponse[panne0-504]
+FAILED tests/test_p1_contrats_ghost.py::test_p101_api_chat_ne_presente_pas_une_panne_comme_reponse[panne1-503]
+FAILED tests/test_p1_contrats_ghost.py::test_p101_api_chat_ne_presente_pas_une_panne_comme_reponse[panne2-503]
+FAILED tests/test_p1_contrats_ghost.py::test_p101_api_chat_ne_presente_pas_une_panne_comme_reponse[panne3-502]
+FAILED tests/test_p1_contrats_ghost.py::test_p101_api_chat_reponse_fournisseur_vide
+FAILED tests/test_p1_contrats_ghost.py::test_p102_echec_indexation_supprime_le_fichier[panne0]
+FAILED tests/test_p1_contrats_ghost.py::test_p102_echec_indexation_supprime_le_fichier[panne1]
+FAILED tests/test_p1_contrats_ghost.py::test_p102_echec_indexation_supprime_le_fichier[panne2]
+FAILED tests/test_p1_contrats_ghost.py::test_p102_echec_extraction_supprime_le_fichier
+FAILED tests/test_p1_contrats_ghost.py::test_p102_annulation_pendant_indexation_supprime_le_fichier
+FAILED tests/test_p1_contrats_ghost.py::test_p102_interruption_pendant_ecriture[panne1]
+FAILED tests/test_p1_contrats_ghost.py::test_p102_fichier_preexistant_ni_ecrase_ni_supprime
+FAILED tests/test_p1_contrats_ghost.py::test_p103_document_vide[] - Failed: D...
+FAILED tests/test_p1_contrats_ghost.py::test_p103_document_vide[  \n\t ] - Fa...
+FAILED tests/test_p1_contrats_ghost.py::test_p103_document_vide[\xef\xbb\xbf]
+FAILED tests/test_p1_contrats_ghost.py::test_p103_document_vide[\x00\x00] - F...
+FAILED tests/test_p1_contrats_ghost.py::test_p103_indexer_qui_n_ecrit_rien - ...
+FAILED tests/test_p1_contrats_ghost.py::test_p103_panne_d_extraction_distincte_du_vide
+FAILED tests/test_p1_contrats_ghost.py::test_p103_repertoire_un_fichier_vide_n_est_pas_un_succes
+FAILED tests/test_p1_contrats_ghost.py::test_p104_transcripteur_leve[whisper_absent-TranscriptionUnavailableError]
+FAILED tests/test_p1_contrats_ghost.py::test_p104_transcripteur_leve[modele_absent-TranscriptionUnavailableError]
+FAILED tests/test_p1_contrats_ghost.py::test_p104_transcripteur_leve[audio_invalide-InvalidAudioError]
+FAILED tests/test_p1_contrats_ghost.py::test_p104_transcripteur_leve[panne-TranscriptionError]
+FAILED tests/test_p1_contrats_ghost.py::test_p104_transcripteur_leve[resultat_invalide-TranscriptionError]
+FAILED tests/test_p1_contrats_ghost.py::test_p104_transcription_reussie_mais_vide[]
+FAILED tests/test_p1_contrats_ghost.py::test_p104_transcription_reussie_mais_vide[   ]
+FAILED tests/test_p1_contrats_ghost.py::test_p104_echec_n_est_jamais_indexe[whisper_absent-503-transcription_unavailable]
+FAILED tests/test_p1_contrats_ghost.py::test_p104_echec_n_est_jamais_indexe[audio_invalide-422-invalid_audio]
+FAILED tests/test_p1_contrats_ghost.py::test_p104_echec_n_est_jamais_indexe[panne-500-transcription_failed]
+FAILED tests/test_p1_contrats_ghost.py::test_p105_reindexation_vide_rejetee_explicitement[chunks0]
+FAILED tests/test_p1_contrats_ghost.py::test_p105_reindexation_vide_rejetee_explicitement[chunks1]
+FAILED tests/test_p1_contrats_ghost.py::test_p105_reindexation_vide_rejetee_explicitement[chunks2]
+FAILED tests/test_p1_contrats_ghost.py::test_p105_repertoire_preserve_l_ancien_index[extraction_vide]
+FAILED tests/test_p1_contrats_ghost.py::test_p105_repertoire_preserve_l_ancien_index[transcription_echouee]
+58 failed, 8 passed, 1 warning in 1.23s

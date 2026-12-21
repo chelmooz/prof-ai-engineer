@@ -67,3 +67,23 @@ knowledge/sources/graphrag/
 # Tokenizer local (téléchargé par install.sh phase 9, 17 Mo)
 deploy/tokenizer/
 
+
+
+# Phase 2.x local diagnostic/rewrite artifacts (retained for audit, not CI/source)
+/backend/check_*.py
+/backend/fix_init*.py
+/backend/fix_indexer.py
+/backend/temp_test.py
+/backend/test_debug_declined.py
+/backend/test_declined.py
+/backend/test_eval_raw.py
+/backend/verify_fix.py
+/backend/log.txt
+/backend/summary.txt
+/backend/test_out.txt
+/backend/test_output.txt
+/backend/test_result.txt
+/backend/test_results.txt
+/backend/test_summary.txt
+/run_tests.py
+/fix_indexer.py

@@ -1,0 +1,225 @@
+{'pypdf': '6.17.0', 'python-docx': '1.2.0', 'python-pptx': '1.0.2', 'openpyxl': '3.1.5'}
+.docx valide sans texte -> texte PASS
+.docx valide avec texte -> PASS
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+Extraction DOCX : Package not found at '/tmp/tmpkx88uuu1/f.docx'
+.docx 53 fichiers corrompus -> {'ExtractionError': 53}
+.pptx valide sans texte -> texte PASS
+.pptx valide avec texte -> PASS
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+Extraction PPTX : Package not found at '/tmp/tmpkx88uuu1/f.pptx'
+.pptx 53 fichiers corrompus -> {'ExtractionError': 53}
+.xlsx valide sans texte -> texte PASS
+.xlsx valide avec texte -> PASS
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+Extraction XLSX : File is not a zip file
+.xlsx 53 fichiers corrompus -> {'ExtractionError': 53}
+.pdf valide sans texte -> texte PASS
+Extraction PDF : Cannot read an empty file
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+Extraction PDF : Stream has ended unexpectedly
+.pdf 53 fichiers corrompus -> {'ExtractionError': 53}
+PASS bilan

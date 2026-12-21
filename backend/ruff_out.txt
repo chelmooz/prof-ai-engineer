@@ -1,0 +1,76 @@
+I001 [*] Import block is un-sorted or un-formatted
+  --> api\document_processor.py:11:1
+   |
+ 9 |   """
+10 |
+11 | / import asyncio
+12 | | import hashlib
+13 | | import uuid
+14 | | from pathlib import Path
+15 | | from typing import Any
+16 | |
+17 | | from loguru import logger
+18 | |
+19 | | from .config import get_settings
+20 | | from .document_format import (
+21 | |     FormatDeclaration,
+22 | |     declared_format_of,
+23 | |     read_frontmatter,
+24 | |     verify,
+25 | | )
+26 | | from .protocols import (
+27 | |     Chunker,
+28 | |     DocumentExtractor,
+29 | |     NoIndexableContentError,
+30 | |     Transcriber,
+31 | |     has_indexable_content,
+32 | | )
+33 | | import re
+34 | | from .protocols import (
+35 | |     TranscriptionUnavailableError,
+36 | |     InvalidAudioError,
+37 | |     ExtractionError,
+38 | | )
+   | |_^
+39 |
+40 |   settings = get_settings()
+   |
+help: Organize imports
+
+F401 [*] `.protocols.TranscriptionUnavailableError` imported but unused
+  --> api\document_processor.py:35:5
+   |
+33 | import re
+34 | from .protocols import (
+35 |     TranscriptionUnavailableError,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+36 |     InvalidAudioError,
+37 |     ExtractionError,
+   |
+help: Remove unused import
+
+F401 [*] `.protocols.InvalidAudioError` imported but unused
+  --> api\document_processor.py:36:5
+   |
+34 | from .protocols import (
+35 |     TranscriptionUnavailableError,
+36 |     InvalidAudioError,
+   |     ^^^^^^^^^^^^^^^^^
+37 |     ExtractionError,
+38 | )
+   |
+help: Remove unused import
+
+F401 [*] `.protocols.ExtractionError` imported but unused
+  --> api\document_processor.py:37:5
+   |
+35 |     TranscriptionUnavailableError,
+36 |     InvalidAudioError,
+37 |     ExtractionError,
+   |     ^^^^^^^^^^^^^^^
+38 | )
+   |
+help: Remove unused import
+
+Found 4 errors.
+[*] 4 fixable with the `--fix` option.

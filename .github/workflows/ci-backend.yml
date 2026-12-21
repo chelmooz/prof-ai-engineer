@@ -59,6 +59,11 @@ jobs:
           ruff check .
 
       - name: Tests
+        # La CI a Internet : le tokenizer BGE-M3 y est pris sur HuggingFace.
+        # À l'exécution (LAN), le repli reste désactivé par défaut.
+        env:
+          BGE_M3_ALLOW_HF_FALLBACK: "true"
+          BGE_M3_TOKENIZER_PATH: ""
         run: pytest -q
 
   deploy-checks:

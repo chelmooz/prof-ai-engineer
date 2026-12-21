@@ -6,6 +6,8 @@ DIP appliqué : dépendances injectées via FastAPI Depends
 
 import asyncio
 import hashlib
+import os
+import re
 import secrets
 import time
 import uuid
@@ -13,8 +15,9 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 import httpx
-from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from loguru import logger
 
 from .config import get_settings
@@ -26,9 +29,22 @@ from .dependencies import (
     get_rag_engine as get_rag_engine_dep,
 )
 from .document_processor import FichierTropVolumineuxError
+from .embedding_clients import TokenizerIndisponibleError
 from .evaluation import build_issues, run_evaluation
 from .http_limits import PlafondCorpsMiddleware
 from .laya.gate import evaluate_raw
+from .protocols import (
+    ExtractionError,
+    GenerationError,
+    GenerationTimeoutError,
+    GenerationUnavailableError,
+    IngestionError,
+    InvalidAudioError,
+    NoIndexableContentError,
+    StructuredOutputError,
+    TranscriptionError,
+    TranscriptionUnavailableError,
+)
 from .rag_engine import Retriever
 from .schemas import (
     LAYA_REFUSAL_MESSAGE,
@@ -41,8 +57,8 @@ from .schemas import (
     FeedbackResponse,
     HealthResponse,
     LayaContextSegment,
-    LayaResult,
     LayaPayload,
+    LayaResult,
     LayaVerdict,
 )
 
@@ -82,35 +98,79 @@ async def lifespan(app: FastAPI):
     """
     logger.info("🚀 Démarrage Prof IA Engineer v6.1 (AMD BC-250)...")
 
-    # Initialise la base de données (pool + schema)
-    await init_db()
-    logger.info("✅ Base de données initialisée (pgvector enregistré)")
+    # En mode E2E explicitement armé, valider la base réellement configurée
+    # par le serveur AVANT tout DDL ou écriture de démarrage.
+    app.state.test_database_campaign = None
+    if os.getenv("TEST_API_ALLOW_MUTATION") == "1":
+        import asyncpg
 
-    # Warm-up des dépendances (crée les instances via DI).
-    # Ces usines sont synchrones : les awaited lancerait TypeError au
-    # démarrage réel — invisible en tests car TestClient sans contexte
-    # n'exécute jamais le lifespan (découverte E2E 2026-10-09).
-    rag = get_rag_engine_dep()
-    await rag.initialize()
-    logger.info("✅ RAG Engine initialisé")
+        from .database_safety import (
+            inspect_database_identity,
+            validate_test_database_url,
+        )
 
-    # Pas de warm-up du DocumentProcessor : un appel direct à l'usine ne
-    # résout pas Depends (marqueurs bruts) et la construction par requête
-    # est triviale (découverte E2E 2026-10-09).
+        test_target = validate_test_database_url(
+            settings.DATABASE_URL, require_mutation_opt_in=True
+        )
+        if not re.search(r"_[0-9a-f]{12}$", test_target.database):
+            raise RuntimeError(
+                "Mode E2E API refusé : DATABASE_URL doit cibler une base de campagne UUID"
+            )
+        identity_conn = await asyncpg.connect(settings.DATABASE_URL, timeout=5)
+        try:
+            await inspect_database_identity(
+                identity_conn,
+                expected_database=test_target.database,
+                expected_port=int(os.environ["TEST_DATABASE_SERVER_PORT"])
+                if os.getenv("TEST_DATABASE_SERVER_PORT") else None,
+            )
+        finally:
+            await identity_conn.close()
+        app.state.test_database_campaign = test_target.database
 
-    logger.info(f"🟢 Prof IA Engineer v6.1 prêt — {settings.APP_NAME}")
+    rag = None
+    try:
+        await init_db()
+        logger.info("✅ Base de données initialisée (pgvector enregistré)")
 
-    yield  # Application en service
+        # Les usines DI sont synchrones ; le lifespan initialise l'instance
+        # singleton réutilisée par les routes. Pas de warm-up du
+        # DocumentProcessor : un appel direct à l'usine ne résout pas Depends.
+        rag = get_rag_engine_dep()
+        await rag.initialize()
+        logger.info("✅ RAG Engine initialisé")
 
-    # Shutdown. Ordre imposé : les tâches d'arrière-plan écrivent dans le pool,
-    # donc elles doivent aboutir AVANT `close_db()`. Sans ce drainage, un
-    # SIGTERM pendant une persistance perdait la conversation en silence.
-    logger.info("🔴 Arrêt de Prof IA Engineer v6.1...")
-    await _drain_bg_tasks()
-    if rag:
-        await rag.close()
-    await close_db()
-    logger.info("✅ Arrêt propre effectué")
+        logger.info(f"🟢 Prof IA Engineer v6.1 prêt — {settings.APP_NAME}")
+        try:
+            yield  # Application en service
+        finally:
+            # Drainer les écritures avant de fermer les ressources.
+            logger.info("🔴 Arrêt de Prof IA Engineer v6.1...")
+            await _drain_bg_tasks()
+    except BaseException:
+        await _release_resources(rag)
+        raise
+    else:
+        erreurs = await _release_resources(rag)
+        if erreurs:
+            raise erreurs[0]
+        logger.info("✅ Arrêt propre effectué")
+
+
+async def _release_resources(rag) -> list[Exception]:
+    """Ferme façade puis pool ; journalise sans masquer l'erreur en cours."""
+    erreurs: list[Exception] = []
+    for fermer in (rag.close if rag is not None else None, close_db):
+        if fermer is None:
+            continue
+        try:
+            await fermer()
+        except Exception as exc:
+            logger.exception("Fermeture en échec")
+            erreurs.append(exc)
+    # La façade fermée ne doit pas être resservie par le cache DI.
+    getattr(get_rag_engine_dep, "cache_clear", lambda: None)()
+    return erreurs
 
 
 # ── Application FastAPI ────────────────────────────────────────────────────────
@@ -127,6 +187,8 @@ app = FastAPI(
     redoc_url="/redoc" if settings.DEBUG else None,
     openapi_url="/openapi.json" if settings.DEBUG else None,
 )
+
+app.state.test_database_campaign = None
 
 # CORS — piloté par settings.CORS_ORIGINS (.env)
 _cors_origins = (
@@ -148,50 +210,67 @@ app.add_middleware(
 )
 
 
+@app.exception_handler(TokenizerIndisponibleError)
+async def tokenizer_indisponible(request: Request, exc: TokenizerIndisponibleError):
+    logger.error(f"Modèle local indisponible : {exc}")
+    return JSONResponse(status_code=503, content={"detail": f"Modèle local indisponible : {exc}"})
+
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # HEALTH
 # ═══════════════════════════════════════════════════════════════════════════════
 
+HEALTH_PROBE_TIMEOUT = 6.0
+
+
+async def _probe(check, *, none_is_ok: bool = False) -> tuple[bool, str]:
+    """Exécute une sonde bornée. ``False`` ou une exception valent indisponible."""
+    try:
+        resultat = await asyncio.wait_for(check(), HEALTH_PROBE_TIMEOUT)
+    except Exception as exc:
+        logger.warning(f"Sonde de santé en échec : {type(exc).__name__}: {exc}")
+        return False, f"unavailable: {type(exc).__name__}"
+    if resultat or (none_is_ok and resultat is None):
+        return True, "ok"
+    return False, "unavailable"
+
+
 @app.get("/health", response_model=HealthResponse, tags=["Monitoring"])
 async def health_check(
+    response: Response,
     rag = Depends(get_rag_engine_dep),
 ):
-    """
-    Vérifie l'état de tous les composants :
-    PostgreSQL + pgvector, llama.cpp (service prof-ai-engineer-llama, Vulkan/RADV),
-    GPU AMD BC-250 (embeddings).
+    """État des dépendances.
 
-    Endpoint public (HEALTHCHECK Docker, pas de token). Dégradé si la DB OU
-    le service llama.cpp est indisponible.
-    """
-    # DB
-    try:
-        await rag.check_db_health()
-        db_status = "ok"
-    except Exception as e:
-        db_status = f"error: {e}"
+    - ``unavailable`` (503) : PostgreSQL, LLM ou embeddings indisponible.
+    - ``degraded`` (200) : seul le reranker, optionnel, est indisponible.
+    - ``healthy`` (200) : tout ce qui est configuré répond.
 
-    # llama.cpp (service systemd prof-ai-engineer-llama)
-    try:
-        await rag.check_llama_health()
+    Endpoint public (HEALTHCHECK Docker, pas de token).
+    """
+    db_ok, db_status = await _probe(rag.check_db_health, none_is_ok=True)
+    llama_ok, llama_status = await _probe(rag.check_llama_health)
+    emb_ok, emb_status = await _probe(rag.check_embeddings_health)
+    rerank_ok, rerank_status = await _probe(rag.check_reranker_health, none_is_ok=True)
+    if llama_ok:
         llama_status = f"ok ({settings.LLAMA_MODEL})"
-    except Exception as e:
-        llama_status = f"unavailable: {e}"
 
-    # GPU AMD - torch n'est plus dans l'image (inférence hors conteneur, ADR-002).
-    # Le GPU est sollicité par llama-server sur l'hôte, pas par ce processus.
-    try:
-        import torch
-        gpu_status = "ROCm/HIP actif" if torch.cuda.is_available() else "CPU fallback (pas de GPU)"
-    except Exception:
-        gpu_status = "non applicable (inférence sur l'hôte via llama-server)"
+    gpu_status = "non applicable (inférence sur l'hôte via llama-server)"
 
-    llama_ok = llama_status.startswith("ok")
-    overall = "healthy" if (db_status == "ok" and llama_ok) else "degraded"
+    if not (db_ok and llama_ok and emb_ok):
+        overall = "unavailable"
+        response.status_code = 503
+    else:
+        overall = "healthy" if rerank_ok else "degraded"
+    campaign_database = getattr(app.state, "test_database_campaign", None)
+    if campaign_database:
+        response.headers["X-Test-Database-Campaign"] = campaign_database
     return HealthResponse(
         status=overall,
         version=settings.APP_VERSION,
         database=db_status,
+        embeddings=emb_status,
+        reranker=rerank_status,
         llama=llama_status,
         gpu=gpu_status,
         embedding_model=settings.EMBEDDING_MODEL,
@@ -220,6 +299,61 @@ def _build_context(segments: list[LayaContextSegment]) -> tuple[bool, str | None
         for i, segment in enumerate(segments, 1)
     ]
     return True, "\n\n---\n\n".join(parts)
+
+
+def _to_laya_segments(chunks: list[dict]) -> list[LayaContextSegment]:
+    """Convertit les chunks en segments conformes au contrat de provenance.
+
+    Les segments sont la source unique du contexte ET du contrôle : un chunk
+    sans `chunk_id` est écarté par l'adaptateur, sans identifiant inventé.
+    """
+    return [
+        segment
+        for segment in (Retriever.to_laya_segment(chunk) for chunk in chunks)
+        if segment is not None
+    ]
+
+
+async def _generate_laya_raw(query: str, context: str | None, rag, rag_used: bool) -> str | bytes:
+    """Produit l'entrée brute du Gate : un refus explicite ou une génération.
+
+    Sans contexte exploitable, aucun appel LLM. Sortie du modèle hors contrat :
+    aucun payload fabriqué, le Gate tranche (C6). Panne technique (délai,
+    indisponibilité, réponse vide) : `GenerationError`, jamais un refus en 200.
+    """
+    if not rag_used:
+        return LayaPayload(declined=True, claims=[]).model_dump_json()
+    try:
+        payload = await rag.generate_claims(query=query, context=context)
+    except GenerationError:
+        raise
+    except StructuredOutputError:
+        logger.warning("Sortie du modèle hors contrat - refus par le Gate")
+        return b""
+    except TimeoutError as exc:
+        raise GenerationTimeoutError(str(exc)) from exc
+    except Exception as exc:
+        raise GenerationError(f"{type(exc).__name__}: {exc}") from exc
+    return payload.model_dump_json()
+
+
+def _generation_http_error(exc: GenerationError) -> HTTPException:
+    """Réponse d'erreur sans détail interne ; la cause part dans les journaux."""
+    logger.error(f"Génération en échec : {type(exc).__name__}: {exc}")
+    if isinstance(exc, GenerationTimeoutError):
+        status, code, message = 504, "generation_timeout", "La génération a expiré."
+    elif isinstance(exc, GenerationUnavailableError):
+        status, code, message = 503, "generation_unavailable", "Service LLM indisponible."
+    else:
+        status, code, message = 502, "generation_failed", "La génération a échoué."
+    return HTTPException(status_code=status, detail={"code": code, "message": message})
+
+
+def _response_text(verdict: LayaResult) -> str:
+    """N'affiche le texte du modèle que si le Gate autorise la réponse."""
+    if verdict.verdict is LayaVerdict.ANSWER and verdict.answer_text:
+        return verdict.answer_text
+    return LAYA_REFUSAL_MESSAGE
 
 
 def _build_sources(
@@ -408,41 +542,14 @@ async def chat(
     chunks = await rag.retrieve(
         query=request.query, top_k=top_k, threshold=threshold,
     )
-
-    # Segments : la source unique du contexte ET du contrôle. Un chunk sans
-    # `chunk_id` est non conforme au contrat de provenance (G3-T01) et
-    # l'adaptateur l'écarte — fail-closed, jamais d'identifiant inventé.
-    segments = [
-        segment
-        for segment in (Retriever.to_laya_segment(chunk) for chunk in chunks)
-        if segment is not None
-    ]
+    segments = _to_laya_segments(chunks)
     rag_used, context = _build_context(segments)
-
-    # Court-circuit : sans contexte exploitable, aucun appel LLM.
-    # On fournit un refus explicite (declined) : le Gate tranche (C5/declined),
-    # jamais de génération sans preuve.
-    if not rag_used:
-        payload = LayaPayload(declined=True, claims=[])
-        brut: str | bytes | None = payload.model_dump_json()
-    else:
-        # Génération structurée : aucune réponse documentaire ne peut plus être
-        # produite en texte libre. En cas d'échec, on ne fabrique aucun payload :
-        # le Gate reçoit une sortie non parsable et tranche lui-même (C6).
-        try:
-            payload = await rag.generate_claims(query=request.query, context=context)
-        except Exception:
-            logger.warning("Génération structurée impossible - refus par défaut")
-            payload = None
-            brut = b""
-        else:
-            brut = payload.model_dump_json()
+    try:
+        brut = await _generate_laya_raw(request.query, context, rag, rag_used)
+    except GenerationError as exc:
+        raise _generation_http_error(exc) from exc
     verdict = evaluate_raw(brut, segments)
-    response_text = (
-        verdict.answer_text
-        if verdict.verdict is LayaVerdict.ANSWER and verdict.answer_text
-        else LAYA_REFUSAL_MESSAGE
-    )
+    response_text = _response_text(verdict)
     elapsed_ms = int((time.monotonic() - t_start) * 1000)
 
     _persist_task = asyncio.create_task(_persist_conversation(
@@ -543,6 +650,29 @@ async def get_history(
 # DOCUMENTS
 # ═══════════════════════════════════════════════════════════════════════════════
 
+# Du plus spécifique au plus général : la première classe correspondante gagne.
+_INGESTION_STATUS: tuple[tuple[type[IngestionError], int], ...] = (
+    (TranscriptionUnavailableError, 503),
+    (InvalidAudioError, 422),
+    (TranscriptionError, 500),
+    (ExtractionError, 422),
+    (NoIndexableContentError, 422),
+)
+
+
+def _ingestion_http_error(exc: IngestionError) -> HTTPException:
+    status = next((s for cls, s in _INGESTION_STATUS if isinstance(exc, cls)), 500)
+    return HTTPException(status_code=status, detail={"code": exc.code, "message": str(exc)})
+
+
+def _discard_upload(file_path: str) -> None:
+    """Supprime le fichier créé par l'opération en cours, sans masquer son échec."""
+    try:
+        Path(file_path).unlink(missing_ok=True)
+    except OSError as exc:
+        logger.error(f"Fichier orphelin non supprimé : {file_path} ({exc})")
+
+
 @app.post("/documents/upload", tags=["Documents"])
 async def upload_document(
     file: UploadFile = File(...),
@@ -563,18 +693,34 @@ async def upload_document(
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
 
+    # Le fichier n'est conservé que si l'indexation aboutit : le `finally`
+    # couvre aussi l'annulation de la requête.
+    indexed = False
     try:
         chunks = await proc.process_document(file_path, file.filename)
-        await rag.index_chunks(chunks, file_id, file.filename)
-
+        if not chunks:
+            raise NoIndexableContentError(f"aucun contenu indexable dans « {file.filename} »")
+        written = await rag.index_chunks(chunks, file_id, file.filename)
+        if not written:
+            raise NoIndexableContentError("aucun chunk écrit en base")
+        indexed = True
+    except IngestionError as e:
+        logger.warning(f"Ingestion refusée {file.filename} : {e.code} : {e}")
+        raise _ingestion_http_error(e) from e
     except Exception as e:
         logger.error(f"❌ Erreur indexation {file.filename} : {e}")
-        raise HTTPException(status_code=500, detail=f"Erreur d'indexation : {e}") from e
+        raise HTTPException(
+            status_code=500,
+            detail={"code": "internal_error", "message": "Erreur interne lors de l'indexation"},
+        ) from e
+    finally:
+        if not indexed:
+            _discard_upload(file_path)
 
     return {
         "file_id": file_id,
         "filename": file.filename,
-        "chunks_created": len(chunks),
+        "chunks_created": written,
         "status": "indexed",
     }
 

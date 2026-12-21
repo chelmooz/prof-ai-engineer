@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="3260" viewBox="0 0 2200 3260" font-family="Segoe UI, Helvetica, Arial, sans-serif">
-  <rect width="2200" height="3260" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="3300" viewBox="0 0 2200 3300" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="2200" height="3300" fill="#ffffff"/>
 
   <!-- ============================== EN-TETE ============================== -->
   <rect x="0" y="0" width="2200" height="88" fill="#1f2933"/>
@@ -7,7 +7,7 @@
   <text x="70" y="70" font-size="13" fill="#a8b6c4">Arbitrages A1–A6 du 2026-12-20 · client Odysseus via MCP · réseau privé · base neuve · aucun ingress public · Vulkan/RADV uniquement</text>
   <text x="2130" y="38" font-size="12" fill="#7f8f9e" text-anchor="end">schéma mesuré sur le dépôt · état pré-déploiement</text>
   <text x="2130" y="58" font-size="11.5" fill="#9aa9b8" text-anchor="end">stack Docker + purge axe métier + garde-fous + durcissement HTTP appliqués</text>
-  <text x="2130" y="78" font-size="11.5" fill="#c9a227" text-anchor="end">551 tests · collecte 564 · ruff 0 erreur</text>
+  <text x="2130" y="78" font-size="11.5" fill="#c9a227" text-anchor="end">Validation ciblée partielle · PostgreSQL et Ruff non qualifiés</text>
 
   <!-- ==================== PARCOURS D'UNE QUESTION ==================== -->
   <text x="70" y="120" font-size="13" font-weight="700" fill="#4a5f77">PARCOURS D'UNE QUESTION — de l'étudiant à la réponse vérifiée</text>
@@ -484,9 +484,12 @@
   <rect x="70" y="3162" width="1060" height="58" rx="8" fill="#eef7ee" stroke="#2f7d4f"/>
   <text x="84" y="3180" font-size="10.5" font-weight="700" fill="#255c3a">CORRIGÉS (10) — entrées non bornées, valeurs écrasées, arrêt brutal, upload sans plafond, frontière HTTP</text>
   <text x="84" y="3196" font-size="10.5" fill="#255c3a">ChatRequest borné · threshold 0.0 honoré · _bg_tasks drainées · MAX_UPLOAD_SIZE appliqué</text>
-  <text x="84" y="3211" font-size="10.5" fill="#255c3a">413 · Content-Length refusé avant lecture · session_id/UUID bornés · stop_grace_period 30s · ruff 61→0 · 551 tests</text>
+  <text x="84" y="3211" font-size="10.5" fill="#255c3a">413 · Content-Length refusé avant lecture · session_id/UUID bornés · stop_grace_period 30s · validation complète en attente</text>
 
   <!-- ============================== LEGENDE ============================== -->
   <text x="70" y="3230" font-size="10.5" fill="#7a8794">Légende des couleurs — bleu : client et protocole · vert : réseau et données · marron : matériel et système · violet : inférence · orange : backend · rouge : garde-fous et dette · jaune : corpus · gris pointillé : patrimoine ou legacy</text>
 
+
+  <!-- ==================== LEGENDE DE STATUT ==================== -->
+  <text x="70" y="3275" font-size="10" fill="#7a8794">Statut : vert = TESTE (preuve d execution) · orange = IMPLÉMENTÉ (code present) · gris = CIBLE (previsionnel, non qualifie) · rouge = NON QUALIFIE (dependance manquante)</text>
 </svg>

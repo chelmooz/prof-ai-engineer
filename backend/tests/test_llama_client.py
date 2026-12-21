@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-from api.protocols import StructuredOutputError
+from api.protocols import GenerationError, StructuredOutputError
 from api.rag_engine import Generator
 from api.schemas import STRUCTURED_OUTPUT_SCHEMA, LayaPayload
 
@@ -93,14 +93,13 @@ class TestGenerate:
         assert messages[1]["content"] == "Explique les réseaux"
         assert capture["json"]["stream"] is False
 
-    async def test_echec_generation_rend_message_derreur(self):
-        """Un serveur muet rend une erreur lisible, pas une exception (parité Ollama)."""
+    async def test_echec_generation_leve_une_erreur_typee(self):
+        """P1-01 : une panne n'est jamais rendue comme du texte de réponse."""
         capture: dict = {}
         client = _client_llama(capture, echec=True)
 
-        texte = await client.generate(prompt="q", system="s")
-
-        assert texte.startswith("Erreur lors de la génération")
+        with pytest.raises(GenerationError):
+            await client.generate(prompt="q", system="s")
 
 
 # ── generate_structured : sortie contrainte par schéma (D1) ──────────────────

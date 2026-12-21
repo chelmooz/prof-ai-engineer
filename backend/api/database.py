@@ -8,7 +8,7 @@ Source de vérité unique pour :
 
 CORRECTIFS v6.0 :
   - FIX BUG#4 : contrainte UNIQUE(file_id, chunk_index) ajoutée sur rag_chunks
-  - FIX W10   : seul database.py définit le schéma — rag_engine.py ne crée plus rien
+  - FIX W10   : seul database.py définit le schéma — rag_engine/ ne crée plus rien
   - FIX W13   : get_db() thread-safe via asyncio.Lock (évite les races à l'init)
 
 POURQUOI asyncpg plutôt que SQLAlchemy ?
@@ -43,6 +43,16 @@ _pool: asyncpg.Pool | None = None
 _init_lock = asyncio.Lock()   # FIX W13 : évite les doubles initialisations concurrentes
 
 
+def _encode_jsonb(valeur: object) -> str:
+    """Encodeur du codec JSONB : une valeur Python devient du texte JSON."""
+    return json.dumps(valeur)
+
+
+def _decode_jsonb(texte: str) -> object:
+    """Décodeur du codec JSONB : du texte JSON redevient une valeur Python."""
+    return json.loads(texte)
+
+
 async def _init_connection(conn: asyncpg.Connection) -> None:
     """Callback d'init du pool (appelée par connexion physique).
 
@@ -58,7 +68,7 @@ async def _init_connection(conn: asyncpg.Connection) -> None:
         logger.error("❌ register_vector indisponible — les requêtes vectorielles échoueront")
     await conn.set_type_codec(
         "jsonb", schema="pg_catalog",
-        encoder=json.dumps, decoder=json.loads, format="text",
+        encoder=_encode_jsonb, decoder=_decode_jsonb, format="text",
     )
 
 
@@ -305,8 +315,10 @@ async def close_db():
     """Ferme proprement le pool au shutdown de l'application FastAPI."""
     global _pool
     if _pool:
-        await _pool.close()
-        _pool = None
+        try:
+            await _pool.close()
+        finally:
+            _pool = None
         logger.info("✅ Pool PostgreSQL fermé")
 
 
@@ -367,7 +379,9 @@ async def save_auto_evaluation(
             auto_criteria = EXCLUDED.auto_criteria,
             evaluated_at  = NOW()
         """,
-        conversation_id, auto_score, json.dumps(auto_criteria),
+        # Le codec jsonb enregistré sur la connexion sérialise le dict :
+        # un json.dumps() ici produirait une chaîne JSON dans une colonne JSONB.
+        conversation_id, auto_score, auto_criteria,
     )
 
     if issues:
