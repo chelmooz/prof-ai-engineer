@@ -48,6 +48,10 @@ class Settings(BaseSettings):
     # OBLIGATOIRE : définir DATABASE_URL dans .env
     # Exemple : postgresql://user:password@localhost:5432/prof_ai_engineer
     DATABASE_URL: str = ""
+    # Mot de passe du CONTENEUR PostgreSQL (lu dans le même .env via env_file).
+    # Optionnel côté backend : s'il est défini, il doit être réel et identique à
+    # celui de DATABASE_URL (sinon la base est inaccessible).
+    POSTGRES_PASSWORD: str = ""
 
     # ── llama.cpp hôte (ADR-002/003) ──────────────────────────────
     # Endpoint canonique pour l'inférence LLM (remplace Ollama pour le chat/completion).
@@ -114,6 +118,10 @@ class Settings(BaseSettings):
     # contenir tokenizer.json + tokenizer_config.json + special_tokens_map.json.
     # Vide ("") → repli sur le dépôt HF "BAAI/bge-m3" (exige un accès réseau).
     BGE_M3_TOKENIZER_PATH: str = "/app/tokenizer/bge-m3"
+    # Repli sur HuggingFace si le tokenizer local est absent. True par défaut
+    # (dev, CI) ; le compose le met à false : en réseau privé (A4), un tokenizer
+    # absent ou incomplet doit faire échouer le backend, pas le télécharger.
+    BGE_M3_ALLOW_HF_FALLBACK: bool = True
     # Règle master G3 : batch ≤ 4 sur CPU BC-250 (mémoire unifiée). Avec
     # llama-server le lot HTTP n'est qu'une amortisation de requête — le
     # serveur découpe en interne — mais on reste conforme au maître.
@@ -127,6 +135,12 @@ class Settings(BaseSettings):
     # /feedback. Le job d'auto-scoring est un développement futur (voir README §7).
     AUTO_EVALUATE:    bool  = False
     GOLDEN_THRESHOLD: float = 0.85
+
+# ── Génération principale ───────────────────────────────────
+    # Budget d'une génération structurée (/chat). Distinct de EVAL_TIMEOUT_S
+    # (15 s, calibré pour le juge à 150 tokens) : un 7B Q6_K sur BC-250 avec
+    # max_tokens=1024 dépasse largement 15 s -> refus systématiques.
+    GENERATION_TIMEOUT_S: float = 180.0
 
 # ── Auto-évaluation (Juge + Avocat du diable) ───────────────
     # Quality-first : temperature=0 (déterministe), format=json.

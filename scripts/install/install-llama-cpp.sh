@@ -22,13 +22,15 @@ warn()  { echo -e "${YELLOW}[WARN]${NC} $*"; }
 error() { echo -e "${RED}[ERR ]${NC} $*" >&2; exit 1; }
 
 # ── Déterminer la version à épingler ────────────────────────────────────
+# Tag de build associé à la release v1.2.0 (2026-12-16). Vulkan + cURL stables.
+DEFAULT_VERSION="b12359"
+
 if [[ -z "${TARGET_VERSION}" ]]; then
     if [[ -f "${VERSION_FILE}" ]]; then
         TARGET_VERSION=$(cat "${VERSION_FILE}")
         log "Version lue depuis ${VERSION_FILE}: ${TARGET_VERSION}"
     else
-        # Dernier tag stable connu compatible Vulkan (maj 2026-10)
-        TARGET_VERSION="b4177"
+        TARGET_VERSION="${DEFAULT_VERSION}"
         warn "Aucune version fournie ni dans VERSION, utilisation par défaut: ${TARGET_VERSION}"
     fi
 fi
@@ -37,6 +39,27 @@ fi
 command -v git >/dev/null || error "git non installé"
 command -v cmake >/dev/null || error "cmake non installé (>= 3.20)"
 command -v nproc >/dev/null || error "nproc non installé"
+
+# Dépendances de compilation : sans ces paquets, la configuration CMake échoue
+# ou produit un binaire sans Vulkan/cURL. Elles ne sont pas installées par
+# défaut sur une Debian minimale.
+MISSING=()
+for pkg_cmd in "cmake:cmake" "git:git" "g++:g++" "glslc:glslc"; do
+    bin="${pkg_cmd%%:*}"
+    command -v "$bin" >/dev/null || MISSING+=("$bin")
+done
+# Détection par le préprocesseur : Debian range certains headers dans le dossier
+# multiarch (/usr/include/x86_64-linux-gnu/curl/), un test de chemin figé donnerait
+# un faux « manquant » alors que le build trouverait le header.
+for hdr in vulkan/vulkan.h curl/curl.h; do
+    echo "#include <${hdr}>" | cc -E -x c - >/dev/null 2>&1 || MISSING+=("header ${hdr}")
+done
+if [[ ${#MISSING[@]} -gt 0 ]]; then
+    warn "éléments manquants détectés : ${MISSING[*]}"
+    warn "sur Debian 13 : sudo apt-get install -y build-essential cmake git \\"
+    warn "  libvulkan-dev vulkan-tools glslc libcurl4-openssl-dev"
+    error "dépendances de build incomplètes — installer les paquets ci-dessus"
+fi
 
 # Vérifier Vulkan SDK / ICD
 if [[ ! -f /usr/share/vulkan/icd.d/radeon_icd.x86_64.json ]]; then
@@ -60,6 +83,9 @@ git checkout "${TARGET_VERSION}" 2>/dev/null || git checkout "tags/${TARGET_VERS
 
 # Enregistrer la version exacte (commit hash) pour reproductibilité
 ACTUAL_COMMIT=$(git rev-parse HEAD)
+# `deploy/llama/` peut ne pas exister : sans `mkdir`, `echo >` échoue et
+# `set -e` coupe le build APRÈS la compilation — le pire moment.
+mkdir -p "$(dirname "${VERSION_FILE}")"
 echo "${ACTUAL_COMMIT}" > "${VERSION_FILE}"
 log "Version épinglée: ${ACTUAL_COMMIT} (écrit dans ${VERSION_FILE})"
 

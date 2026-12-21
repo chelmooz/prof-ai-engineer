@@ -680,35 +680,39 @@ distinctes. Épingler le littéral évite que le second suive le premier."""
 
 @lru_cache
 def get_bge_m3_tokenizer():
-    """Tokenizer BGE-M3 (voie A) — fichiers tokenizer seulement, aucun poids.
+    """Charge le tokenizer BGE-M3 pour le chunking aligné (400/80 tokens).
 
-    Charge uniquement les fichiers tokenizer (aucun poids), sans couplage au
-    SentenceTransformer. lru_cache : un seul chargement par processus, y
-    compris à travers les requêtes FastAPI (get_chunker par Depends).
-
-    A4 (réseau privé) : si BGE_M3_TOKENIZER_PATH pointe vers un répertoire
+    Réseau privé (A4) : si BGE_M3_TOKENIZER_PATH pointe vers un répertoire
     local, il est utilisé tel quel — aucun appel réseau. Sinon on retombe sur
     le dépôt HF, ce qui exige un accès Internet au premier démarrage.
     """
+    import logging
     import os
 
     from transformers import AutoTokenizer
 
     from .config import get_settings
 
-    local_path = get_settings().BGE_M3_TOKENIZER_PATH
-    if local_path and os.path.isdir(local_path):
+    settings = get_settings()
+    local_path = settings.BGE_M3_TOKENIZER_PATH
+    log = logging.getLogger(__name__)
+
+    if local_path and os.path.isfile(os.path.join(local_path, "tokenizer.json")):
         return AutoTokenizer.from_pretrained(local_path)
 
-    import logging
-
-    logging.getLogger(__name__).warning(
-        "Tokenizer BGE-M3 local introuvable (%s) — repli sur le dépôt HuggingFace "
-        "« %s ». En réseau privé, monter le tokenizer et définir "
-        "BGE_M3_TOKENIZER_PATH.",
-        local_path or "(vide)",
-        BGE_M3_TOKENIZER,
+    raison = (
+        f"tokenizer local incomplet ou absent dans {local_path} (tokenizer.json manquant)"
+        if local_path
+        else "BGE_M3_TOKENIZER_PATH vide"
     )
+    if not settings.BGE_M3_ALLOW_HF_FALLBACK:
+        # Réseau privé (A4) : pas de repli silencieux vers Internet.
+        raise FileNotFoundError(
+            f"{raison}. Exécuter install.sh (phase 9) ou monter les fichiers tokenizer ; "
+            "BGE_M3_ALLOW_HF_FALLBACK=false interdit le repli sur HuggingFace."
+        )
+    log.warning("%s — repli sur le dépôt HuggingFace « %s » (accès Internet requis).",
+                raison, BGE_M3_TOKENIZER)
     return AutoTokenizer.from_pretrained(BGE_M3_TOKENIZER)
 
 

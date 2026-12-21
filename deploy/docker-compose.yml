@@ -32,7 +32,6 @@ services:
       POSTGRES_HOST_AUTH_METHOD: scram-sha-256
     volumes:
       - prof_ai_engineer_pgdata:/var/lib/postgresql/data
-      - ./init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
     networks:
       - prof-ai-engineer-internal
     healthcheck:
@@ -89,14 +88,25 @@ services:
       RAG_TOP_K: 5
 
       # API Security
-      API_TOKEN: ${API_TOKEN}
-      API_TOKEN_SOURCE: ${API_TOKEN_SOURCE}
+      # API_TOKEN et API_TOKEN_SOURCE viennent de `env_file: ../.env`.
+      # NE PAS les redéclarer ici : `environment` a priorité sur `env_file`, et
+      # `${API_TOKEN}` s'interpole dans le répertoire du compose (deploy/), pas
+      # dans `../.env`. Variable absente → chaîne vide → secret écrasé.
 
       # Upload
       UPLOAD_DIR: /app/data/uploads
+
+      # Tokenizer BGE-M3 (chunking 400/80) — chemin monté en lecture seule.
+      BGE_M3_TOKENIZER_PATH: /app/tokenizer/bge-m3
+      # Pas de repli HuggingFace en réseau privé : échec explicite si absent.
+      BGE_M3_ALLOW_HF_FALLBACK: "false"
     volumes:
       - ../knowledge:/app/knowledge:ro
       - prof_ai_engineer_uploads:/app/data/uploads
+      # Tokenizer BGE-M3 : fichiers seuls (aucun poids), copiés par install.sh.
+      # Sans ce montage, `get_bge_m3_tokenizer()` retombe sur HuggingFace et
+      # exige un accès Internet au premier démarrage (contraire à A4).
+      - ../deploy/tokenizer/bge-m3:/app/tokenizer/bge-m3:ro
     networks:
       - prof-ai-engineer-internal
       - prof-ai-engineer-llama
@@ -125,11 +135,11 @@ networks:
   prof-ai-engineer-internal:
     driver: bridge
     name: prof-ai-engineer-internal
+  # Créé par install.sh : systemd en dépend (ExecStartPre `docker network inspect`).
+  # `external: true` évite que Compose le recrée avec une autre configuration.
   prof-ai-engineer-llama:
-    driver: bridge
+    external: true
     name: prof-ai-engineer-llama
-    # Réseau dédié pour llama.cpp (hôte BC-250)
-    # Gateway 172.30.50.1 configurée sur l'hôte
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Volumes persistants

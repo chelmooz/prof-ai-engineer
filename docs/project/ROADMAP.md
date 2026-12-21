@@ -71,7 +71,7 @@ l'ingestion.
 - [x] `schemas.py`, `protocols.py`, `dependencies.py` : champ et paramètre retirés
 - [x] `main.py` : `/chat/history`, formulaire de `/documents/upload`, `/documents/list`
 - [x] `database.py` : colonne `metier`, `CONSTRAINT valid_metier`, index retirés
-- [x] `deploy/init-db.sh` : `idx_rag_metier` retiré
+- [x] `deploy/init-db.sh` : `idx_rag_metier` retiré — puis script supprimé (audit n°3)
 - [x] `scripts/corpus/build_okf_corpus.py` : option `--metier` retirée
 - [x] Tests réécrits — paramètres `$N` toujours **contigus et tous référencés**
 - [x] `laya/gate.py` **intact** (`laya-gate-v1`, C1–C6)
@@ -130,7 +130,7 @@ Six défauts relevés par un second audit et revérifiés sur le code.
 
 **Preuve :** `backend/tests/test_durcissement.py`, 36 tests.
 
-**Hors périmètre** (déploiement, non traité) : `init-db.sh`, unification
+**Hors périmètre** (déploiement, non traité) : unification
 `install.sh`/compose, `deploy/llama/VERSION`, units 8082/8083, `ipam` du réseau,
 tokenizer non monté, cache HuggingFace en CI.
 

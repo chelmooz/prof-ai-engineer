@@ -6,7 +6,7 @@ name: Backend tests
 # Preuve logicielle uniquement : ni Docker, ni PostgreSQL réel, ni llama-server,
 # ni Vulkan, ni matériel. Ce workflow ne valide PAS la BC-250.
 #
-# Les 13 tests ignorés en CI sont ceux qui exigent PostgreSQL, un backend E2E
+# Les tests ignorés en CI sont ceux qui exigent PostgreSQL, un backend E2E
 # ou une ressource absente du runner. Une validation d'intégration (Docker,
 # PostgreSQL réel, llama-server) reste à construire.
 # =============================================================================
@@ -16,6 +16,14 @@ on:
     branches: [master]
   pull_request:
     branches: [master]
+
+# Moindre privilège : la CI ne fait que lire le dépôt.
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   # 3.11 : version couverte par les dépendances épinglées du projet.
@@ -52,3 +60,29 @@ jobs:
 
       - name: Tests
         run: pytest -q
+
+  deploy-checks:
+    name: Déploiement (shellcheck, ghost, compose)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: shellcheck
+        run: |
+          shellcheck -S warning install.sh scripts/install/*.sh
+          # Bancs d'essai : erreurs seulement. fit_campaign.sh garde deux
+          # baselines inutilisées (SC2034) à trancher avant de durcir ce palier.
+          shellcheck -S error scripts/benchmark/*.sh
+
+      # Ghost : aucun root, aucun réseau, aucune écriture hors bac temporaire.
+      - name: Ghost test (install.sh --ghost)
+        run: bash install.sh --ghost
+
+      # `config` valide la syntaxe, l'interpolation et les références ; il ne
+      # démarre rien. Le .env d'exemple suffit (ses placeholders ne sont rejetés
+      # que par le backend au démarrage).
+      - name: docker compose config
+        run: |
+          cp .env.example .env
+          docker compose -f deploy/docker-compose.yml config --quiet

@@ -171,7 +171,6 @@ prof-ai-engineer/
 │   └── pyproject.toml
 ├── deploy/
 │   ├── docker-compose.yml        # 2 services, aucun port publié
-│   ├── init-db.sh
 │   └── systemd/prof-ai-engineer-llama.service
 ├── docs/
 │   ├── architecture/
@@ -233,8 +232,6 @@ l'est pas encore.
   `/app/tokenizer/bge-m3`, absent de l'image et du compose : `get_bge_m3_tokenizer()`
   retombe alors sur le dépôt HuggingFace, ce qui exige un accès Internet au premier
   démarrage. À corriger avec le déploiement.
-- **`init-db.sh` est fragile** : il interroge le rôle `postgres` alors que le compose
-  crée l'utilisateur `user`. Le schéma Python (`database.py`) reste la source.
 - **`deploy/llama/VERSION` est absent** : le script de build retombe sur `b4177`.
 
 Ce qui est **écarté volontairement**, et ne doit pas être lu comme de la dette :

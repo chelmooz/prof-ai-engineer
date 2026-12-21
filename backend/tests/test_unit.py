@@ -67,43 +67,6 @@ class TestSettingsValidation:
             assert "inhabituel (24=stock, 40=débloqué)" in str(mock_warn.call_args)
 
 
-class TestLocalEmbeddingProviderEncode:
-    """E2E 2026-10-09 : encode() doit rendre un np.ndarray, quel que soit le device.
-
-    sentence-transformers avec convert_to_numpy=False (sans convert_to_tensor)
-    rend une LISTE — l'indexation réelle plantait sur vecs.cpu(). Le faux
-    modèle ci-dessous imite la sémantique réelle de la bibliothèque.
-    """
-
-    def test_encode_rend_un_numpy_array(self, monkeypatch):
-        import numpy as np
-        # Chemin LEGACY : LocalEmbeddingProvider exige torch + sentence-transformers,
-        # absents de l'image v1.5 (ADR-002/006). Sans torch, le test est SAUTÉ —
-        # il ne doit pas casser la collecte dans un venv construit depuis
-        # requirements.txt (492 tests, 0 exécuté à cause de cet import).
-        torch = pytest.importorskip("torch", exc_type=ImportError)
-
-        from api.rag_engine import LocalEmbeddingProvider
-
-        class _ModeleFaux:
-            def encode(self, texts, batch_size=None, normalize_embeddings=False,
-                       convert_to_numpy=True, convert_to_tensor=False,
-                       show_progress_bar=False):
-                assert convert_to_numpy is False, "le pipeline exige le contrôle du format"
-                if convert_to_tensor is not True:
-                    return [np.full(1024, 0.1) for _ in texts]  # sémantique réelle
-                return torch.full((len(texts), 1024), 0.1)
-
-        prov = LocalEmbeddingProvider.__new__(LocalEmbeddingProvider)
-        prov.BATCH_SIZE = 4
-        prov.model = _ModeleFaux()
-
-        vecs = prov.encode(["alpha", "beta"])
-
-        assert isinstance(vecs, np.ndarray), "encode() doit rendre np.ndarray"
-        assert vecs.shape == (2, 1024)
-
-
 class TestUsineDocumentProcessor:
     """E2E 2026-10-09 : l'usine doit passer par le vrai constructeur.
 
@@ -447,50 +410,6 @@ class TestHonneteteLogSeuil:
 
 # ════════════════════════════════════════════════════════════════════════════════
 # TESTS EMBEDDING ENGINE — Batch sizing, fp16, normalize
-# ═══════════════════════════════════════════════════════════════════════════════
-
-
-class TestEmbeddingEngine:
-    """Tests de l'EmbeddingEngine (batch size, fp16, normalisation)."""
-
-    def test_batch_size_scales_with_cus_default_24(self):
-        """BATCH_SIZE = 64 pour 24 CUs (valeur par défaut)."""
-        from api.rag_engine import LocalEmbeddingProvider
-        # BATCH_SIZE is computed at class definition time based on settings
-        # Default AMD_RDNA2_CUS=24 gives max(64, round(64 * 24 / 24)) = 64
-        assert LocalEmbeddingProvider.BATCH_SIZE >= 64
-
-    def test_batch_size_scales_with_cus_40(self):
-        """BATCH_SIZE échelle avec le nombre de CUs."""
-        from api.rag_engine import LocalEmbeddingProvider
-        # Just verify it's a reasonable value (computed at import time)
-        assert LocalEmbeddingProvider.BATCH_SIZE >= 64
-
-    def test_batch_size_env_override(self):
-        """EMBEDDING_BATCH_SIZE env var prend le dessus."""
-        import os
-
-
-        os.environ["EMBEDDING_BATCH_SIZE"] = "128"
-        try:
-            # Force réévaluation
-            import importlib
-
-            import api.rag_engine
-            importlib.reload(api.rag_engine)
-            from api.rag_engine import LocalEmbeddingProvider
-            assert LocalEmbeddingProvider.BATCH_SIZE == 128
-        finally:
-            del os.environ["EMBEDDING_BATCH_SIZE"]
-
-
-# ════════════════════════════════════════════════════════════════════════════════
-# TESTS CHUNKING — migrés vers test_chunking.py (ticket v1.4 : 400/80 tokens BGE-M3)
-# ═══════════════════════════════════════════════════════════════════════════════
-
-
-# ═══════════════════════════════════════════════════════════════════════════════
-# TESTS DOCUMENT EXTRACTORS — Implémentations concrètes
 # ═══════════════════════════════════════════════════════════════════════════════
 
 

@@ -63,3 +63,7 @@ knowledge/raw/
 
 # OKF v0.2 — le contenu des sources vit HORS du dépôt (l'utilisateur apporte ses documents)
 knowledge/sources/graphrag/
+
+# Tokenizer local (téléchargé par install.sh phase 9, 17 Mo)
+deploy/tokenizer/
+

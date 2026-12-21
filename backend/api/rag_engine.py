@@ -658,7 +658,10 @@ class Generator:
 
         try:
             brut = await self.llm_client.generate_structured(
-                prompt, system, STRUCTURED_OUTPUT_SCHEMA
+                prompt,
+                system,
+                STRUCTURED_OUTPUT_SCHEMA,
+                timeout=_settings.GENERATION_TIMEOUT_S,
             )
         except StructuredOutputError:
             raise

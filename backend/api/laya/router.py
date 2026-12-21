@@ -253,7 +253,9 @@ class LayaRouter:
             )
 
         # 5. Récupérer défauts selon complexité
-        defaults = self.DEFAULTS_BY_COMPLEXITY[complexity]
+        # Copie : le routeur est un singleton, et les ajustements ci-dessous
+        # (EXPLORATOIRE, COMPARATIF) ne doivent pas muter les défauts de classe.
+        defaults = dict(self.DEFAULTS_BY_COMPLEXITY[complexity])
         lang_thresholds = self.THRESHOLD_BY_LANG.get(lang, self.THRESHOLD_BY_LANG["default"])
         threshold = lang_thresholds[complexity]
 

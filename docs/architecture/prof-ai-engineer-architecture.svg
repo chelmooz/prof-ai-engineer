@@ -178,7 +178,7 @@
     <text x="86" y="1202">POSTGRES_HOST_AUTH_METHOD=scram-sha-256</text>
     <text x="86" y="1224">POSTGRES_DB=prof_ai_engineer (neuve, A3)</text>
     <text x="86" y="1246">volume prof_ai_engineer_pgdata</text>
-    <text x="86" y="1268">init-db.sh monté en initdb</text>
+    <text x="86" y="1268">schéma créé par database.py (init_db)</text>
     <text x="86" y="1290">limites 2 Go · réservation 512 Mo</text>
     <text x="86" y="1312">healthcheck pg_isready 10s</text>
     <text x="86" y="1334">réseau prof-ai-engineer-internal uniquement</text>

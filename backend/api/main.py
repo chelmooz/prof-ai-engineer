@@ -49,7 +49,11 @@ settings = get_settings()
 
 # ── Authentification API ──────────────────────────────────────────────────────
 
-PUBLIC_PATHS = {"/health", "/docs", "/openapi.json", "/redoc"}
+# `/health` reste ouvert : le HEALTHCHECK Docker ne porte pas de token.
+# `/docs`, `/redoc` et `/openapi.json` sont FERMÉS (docs_url=None ci-dessous) :
+# exposer le contrat complet sans authentification en production donne la carte
+# du système à qui sait lire. Les rouvrir explicitement en DEBUG reste possible.
+PUBLIC_PATHS = {"/health"}
 
 
 async def verify_api_token(request: Request):
@@ -115,6 +119,12 @@ app = FastAPI(
     version=settings.APP_VERSION,
     description="Système RAG optimisé AMD BC-250 (Cyan Skillfish / RDNA2)",
     lifespan=lifespan,
+    # Documentation interactive fermée hors DEBUG : elle décrit toutes les
+    # routes, tous les schémas et tous les codes d'erreur sans authentification.
+    # `DEBUG=true` dans .env la rouvre pour le développement local.
+    docs_url="/docs" if settings.DEBUG else None,
+    redoc_url="/redoc" if settings.DEBUG else None,
+    openapi_url="/openapi.json" if settings.DEBUG else None,
 )
 
 # CORS — piloté par settings.CORS_ORIGINS (.env)

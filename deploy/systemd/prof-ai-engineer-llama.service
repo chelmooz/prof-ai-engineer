@@ -25,12 +25,12 @@ Environment="VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/radeon_icd.x86_64.json"
 Environment="VK_DRIVER_FILES=/usr/share/vulkan/icd.d/radeon_icd.x86_64.json"
 
 # Pré-conditions : réseau Docker dédié + gateway + modèle lisible
-ExecStartPre=/bin/bash -c 'docker network inspect prof-ai-engineer-llama >/dev/null 2>&1 || { echo "Réseau Docker prof-ai-engineer-llama introuvable"; exit 1; }'
 ExecStartPre=/bin/bash -c 'ip -4 addr show | grep -q "172.30.50.1/24" || { echo "Gateway 172.30.50.1 absente sur l hôte"; exit 1; }'
 ExecStartPre=/bin/bash -c 'test -r "${MODEL_DIR}/${MODEL_FILE}" || { echo "Modèle introuvable: ${MODEL_DIR}/${MODEL_FILE}"; exit 1; }'
 
 # Commande principale
-# -ngl 999 = offload max GPU (Vulkan), retombe en CPU si VRAM insuffisante
+# -ngl 999 = offload max GPU (Vulkan). Si la VRAM manque, l'allocation ÉCHOUE :
+#   llama.cpp ne se replie PAS en CPU. Réduire -ngl est le seul repli.
 # -c 8192 = contexte initial 8K (passer à 16384 après validation mémoire)
 # -ctk q4_0 -ctv q4_0 = KV cache quantifié Q4_0 (économie mémoire)
 # -fa on = Flash Attention (si supporté par le driver)
